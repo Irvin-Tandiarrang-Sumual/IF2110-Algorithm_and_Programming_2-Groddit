@@ -9,7 +9,7 @@ extern List ListComment, ListSocial, ListSubgroddit, ListVoting,
 
 #define COMMENT(node)  ((Comment*)((node)->info))
 #define SOCIAL(node)   ((Social*)((node)->info))
-#define SUBGRODDI(node) ((Subgroddi*)((node)->info))
+#define SUBGRODDI(node) ((Subgroddit*)((node)->info))
 #define VOTING(node)   ((Voting*)((node)->info))
 #define POST(node)     ((Post*)((node)->info))
 #define USER(node)     ((User*)((node)->info))

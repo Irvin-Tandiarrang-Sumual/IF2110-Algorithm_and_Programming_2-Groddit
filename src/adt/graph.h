@@ -5,7 +5,7 @@
 #include "linked-list.h"
 
 typedef struct{
-    List adj = NULL;
+    List adj;
 } Graph;
 
 #endif
