@@ -2,6 +2,9 @@
 #define ADTSEDERHANA_H
 
 #include <stdlib.h>
+#include "graph.h"
+
+#define MAXUSER 1001
 
 typedef struct Comment{
     // 1-index
@@ -40,7 +43,13 @@ typedef struct Post{
 } Post;
 
 typedef struct User{
-
+    char* userID;
+    char* username;
+    char* password;
+    int karma;
+    int uID; // Versi integer dari userID
+    List follower, following;
+    // TODO : date
 } User;
 
 #endif
