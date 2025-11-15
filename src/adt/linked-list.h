@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include "adt-sederhana.h"
 
-extern List ListComment, ListSocial, ListSubgroddit, ListVoting,
-            ListVoting, ListPost, ListUser;
+extern List listComment, listSocial, listSubgroddit, listVoting,
+            listVoting, listPost, listUser;
 
 #define COMMENT(node)  ((Comment*)((node)->info))
 #define SOCIAL(node)   ((Social*)((node)->info))
@@ -60,4 +60,58 @@ void push_back(List* list,void* data){
     temp->next = create_node(data);
 }
 
+// Menghapus suatu key pada linked list
+void list_delete(List *L, void *key) {
+    Address curr = *L;
+    Address prev = NULL;
+
+    while (curr != NULL) {
+        if (curr->info == key) {
+
+            if (prev == NULL)
+                *L = curr->next;
+            else
+                prev->next = curr->next;
+
+            // free(curr->info); Might cause memory leak
+            free(curr);
+            return;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+}
+
+boolean empty(List l){
+    if( l == NULL ) return true;
+    return false;
+}
+
+boolean empty(List l){
+    return (l == NULL);
+}
+
+void pop_front(List* list) {
+    if (*list == NULL) {
+        return;
+    }
+
+    Address temp = *list;
+    
+    *list = (*list)->next;
+    free(temp);
+}
+
+int length(List list) {
+    int count = 0;
+    Address temp = list;
+
+    while (temp != NULL) {
+        count++;
+        temp = temp->next; 
+    }
+
+    return count;
+}
 #endif

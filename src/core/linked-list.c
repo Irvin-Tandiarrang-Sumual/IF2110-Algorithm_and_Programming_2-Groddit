@@ -25,12 +25,19 @@ Node* back(List list){
 }
 
 // Menambahkan elemen baru pada akhir list
-void push_back(List* list,void* data){
+void push_back(List* list, void* data) {
+    Node* newData = create_node(data);
+    
+    // Empty list
     if (*list == NULL) {
-        *list = create_node(data);
+        *list = newData;
         return;
     }
 
-    Node* temp = back(*list);
-    temp->next = create_node(data);
+    Node* temp = *list;
+    while (temp->next != NULL) {
+        temp = temp->next;
+    }
+
+    temp->next = newData;
 }
