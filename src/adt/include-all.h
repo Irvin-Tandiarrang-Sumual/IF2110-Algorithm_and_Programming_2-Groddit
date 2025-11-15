@@ -11,5 +11,6 @@
 #include "adt-sederhana.h"
 #include "graph.h"
 #include "linked-list.h"
+#include "mesinkarakter.h"
 
 #endif INCLUDEALL_H
