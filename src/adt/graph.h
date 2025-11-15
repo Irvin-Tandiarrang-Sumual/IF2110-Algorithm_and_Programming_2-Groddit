@@ -4,8 +4,12 @@
 #include <stdlib.h>
 #include "linked-list.h"
 
-typedef struct{
-    List adj;
-} Graph;
+void follow(User* user,User* other);
+
+void unfollow(User* user,User* other);
+
+void display_followers(User* user);
+
+void display_following(User* user);
 
 #endif
