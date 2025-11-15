@@ -12,4 +12,4 @@
 #include "graph.h"
 #include "linked-list.h"
 
-#endif INCLUDEALL_H
+#endif
