@@ -16,4 +16,7 @@
 #include "save.h"
 #include "load.h"
 
+#include "parser-karakter.h"
+#include "parser-kata.h"
+
 #endif

@@ -1,6 +1,13 @@
 #include "main.h"
 #include "adt/include-all.h"
 
+List listComment = NULL;
+List listSocial = NULL;
+List listSubgroddit = NULL;
+List listVoting = NULL;
+List listPost = NULL;
+List listUser = NULL;
+
 // int main() {
 //     // printf("================================================================\n");
 //     // printf(" Welcome to Algorithm and Programming 2 Course!\n");
