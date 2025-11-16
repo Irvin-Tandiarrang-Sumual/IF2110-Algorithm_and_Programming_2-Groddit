@@ -41,3 +41,53 @@ void push_back(List* list, void* data) {
 
     temp->next = newData;
 }
+
+void list_delete(List *L, void *key) {
+    Address curr = *L;
+    Address prev = NULL;
+
+    while (curr != NULL) {
+        if (curr->info == key) {
+
+            if (prev == NULL)
+                *L = curr->next;
+            else
+                prev->next = curr->next;
+
+            // free(curr->info); Might cause memory leak
+            free(curr);
+            return;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+}
+
+boolean empty(List l){
+    if( l == NULL ) return true;
+    return false;
+}
+
+void pop_front(List* list) {
+    if (*list == NULL) {
+        return;
+    }
+
+    Address temp = *list;
+    
+    *list = (*list)->next;
+    free(temp);
+}
+
+int length(List list) {
+    int count = 0;
+    Address temp = list;
+
+    while (temp != NULL) {
+        count++;
+        temp = temp->next; 
+    }
+
+    return count;
+}

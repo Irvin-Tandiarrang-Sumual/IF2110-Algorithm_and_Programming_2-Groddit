@@ -20,142 +20,142 @@ int cmp_pair(void* a, void* b) {
 }
 // ============================================================================
 
-void follow(User* user,User* other){
-    List adj = user->following;
-    // Check if the user is already followed or not
-    while( adj != NULL ){
-        if( strcmp((char*)(adj->info),other->username) == 0 ){
-            printf("Anda sudah mengikuti %s.\n", other->username);
-            return;
-        }
-        adj = adj->next;
-    }
+// void follow(User* user,User* other){
+//     List adj = user->following;
+//     // Check if the user is already followed or not
+//     while( adj != NULL ){
+//         if( strcmp((char*)(adj->info),other->username) == 0 ){
+//             printf("Anda sudah mengikuti %s.\n", other->username);
+//             return;
+//         }
+//         adj = adj->next;
+//     }
 
-    push_back(&(other->follower), user);
-    push_back(&(user->following), other);
-}
+//     push_back(&(other->follower), user);
+//     push_back(&(user->following), other);
+// }
 
-void unfollow(User* user,User* other){
-    List adj = user->following;
-    int found = 0;
-    // Check if the user is already followed or not
-    while( adj != NULL ){
-        if( strcmp((char*)(adj->info),other->username) == 0 ){
-            found = 1;
-            break;
-        }
-        adj = adj->next;
-    }
+// void unfollow(User* user,User* other){
+//     List adj = user->following;
+//     int found = 0;
+//     // Check if the user is already followed or not
+//     while( adj != NULL ){
+//         if( strcmp((char*)(adj->info),other->username) == 0 ){
+//             found = 1;
+//             break;
+//         }
+//         adj = adj->next;
+//     }
 
-    if( found == 0 ){
-        printf("Anda belum mengikuti %s\n", other->username);
-    }
-    list_delete(&(other->follower), user);
-    list_delete(&(user->following), other);
-}
+//     if( found == 0 ){
+//         printf("Anda belum mengikuti %s\n", other->username);
+//     }
+//     list_delete(&(other->follower), user);
+//     list_delete(&(user->following), other);
+// }
 
-void display_followers(User* user){
-    printf("Pengikut %s:\n", user->username);
-    List temp = user->follower;
-    int cnt = 1;
-    while( temp != NULL ){
-        printf("%d. %s\n", cnt, (char*)(temp->info));
-        cnt++;
-        temp = temp->next;
-    }
-    return;
-}
+// void display_followers(User* user){
+//     printf("Pengikut %s:\n", user->username);
+//     List temp = user->follower;
+//     int cnt = 1;
+//     while( temp != NULL ){
+//         printf("%d. %s\n", cnt, (char*)(temp->info));
+//         cnt++;
+//         temp = temp->next;
+//     }
+//     return;
+// }
 
-void display_following(User* user){
-    printf("%s mengikuti:\n", user->username);
-    List temp = user->following;
-    int cnt = 1;
-    while( temp != NULL ){
-        printf("%d. %s\n", cnt, (char*)temp->info);
-        cnt++;
-        temp = temp->next;
-    }
-    return;
-}
+// void display_following(User* user){
+//     printf("%s mengikuti:\n", user->username);
+//     List temp = user->following;
+//     int cnt = 1;
+//     while( temp != NULL ){
+//         printf("%d. %s\n", cnt, (char*)temp->info);
+//         cnt++;
+//         temp = temp->next;
+//     }
+//     return;
+// }
 
-// ASSUMPTION : A friend B jika A follow B
-void recommendation(User* user){
-    List adj = user->following;
-    List queue = NULL, l = NULL;
-    push_back(&queue, user);
+// // ASSUMPTION : A friend B jika A follow B
+// void recommendation(User* user){
+//     List adj = user->following;
+//     List queue = NULL, l = NULL;
+//     push_back(&queue, user);
 
-    // Create a visited array
-    boolean vis[MAXUSER];
-    int depth[MAXUSER]; depth[user->uID] = 0;
-    for(int i = 0; i < MAXUSER; i++){
-        vis[i] = false;
+//     // Create a visited array
+//     boolean vis[MAXUSER];
+//     int depth[MAXUSER]; depth[user->uID] = 0;
+//     for(int i = 0; i < MAXUSER; i++){
+//         vis[i] = false;
 
-    }
-    // Breadth first search until depth 3
-    while( empty(queue) == false ){
-        List temp = USER(queue)->following;
-        int id = USER(queue)->uID;
-        if( depth[id] < 3 ) {
-            while( temp != NULL ){
-                int uID = USER(temp)->uID; 
-                if(vis[uID] == false){
-                    vis[uID] = true;
-                    depth[uID] = depth[id] + 1;
-                    push_back(&queue, temp->info);
-                    push_back(&l, temp->info);
-                }
-                temp = temp->next;
-            }
-            pop_front(&queue);
-        }
-    }
+//     }
+//     // Breadth first search until depth 3
+//     while( empty(queue) == false ){
+//         List temp = USER(queue)->following;
+//         int id = USER(queue)->uID;
+//         if( depth[id] < 3 ) {
+//             while( temp != NULL ){
+//                 int uID = USER(temp)->uID; 
+//                 if(vis[uID] == false){
+//                     vis[uID] = true;
+//                     depth[uID] = depth[id] + 1;
+//                     push_back(&queue, temp->info);
+//                     push_back(&l, temp->info);
+//                 }
+//                 temp = temp->next;
+//             }
+//             pop_front(&queue);
+//         }
+//     }
 
-    // Create a list of the current user's friend
-    boolean isFriend[MAXUSER]; for(int i = 0 ; i < MAXUSER ; i++) isFriend[i] = false;
-    while( adj != NULL ){
-        isFriend[USER(adj)->uID] = true;
-        adj = adj->next;
-    }
+//     // Create a list of the current user's friend
+//     boolean isFriend[MAXUSER]; for(int i = 0 ; i < MAXUSER ; i++) isFriend[i] = false;
+//     while( adj != NULL ){
+//         isFriend[USER(adj)->uID] = true;
+//         adj = adj->next;
+//     }
 
-    // Count the number of followed friend
-    List tl = l, res = NULL;
-    while( tl != NULL ){
-        int id = USER(tl)->uID;
-        if( isFriend[id] ){
-            tl = tl->next;
-            continue;
-        }
-        int cnt = 0;
-        List temp = USER(tl)->following;
-        while( temp != NULL ){
-            int uID = USER(temp)->uID;
-            if( uID != user->uID && isFriend[uID] ){
-                cnt++;
-            }
-            temp = temp->next;
-        }
-        push_back(&res,make_pair(cnt,USER(tl)));
-        tl = tl->next;
-    }
+//     // Count the number of followed friend
+//     List tl = l, res = NULL;
+//     while( tl != NULL ){
+//         int id = USER(tl)->uID;
+//         if( isFriend[id] ){
+//             tl = tl->next;
+//             continue;
+//         }
+//         int cnt = 0;
+//         List temp = USER(tl)->following;
+//         while( temp != NULL ){
+//             int uID = USER(temp)->uID;
+//             if( uID != user->uID && isFriend[uID] ){
+//                 cnt++;
+//             }
+//             temp = temp->next;
+//         }
+//         push_back(&res,make_pair(cnt,USER(tl)));
+//         tl = tl->next;
+//     }
 
-    // Sort the list
-    list_sort(&res, cmp_pair);
-    List print = res;
-    int len = length(res);
-    for(int i = 0; i < min(len,10) ; i++){
-        printf("%d. %s (%d mutual connections)\n", i+1, ((Pair*)print->info)->user->username, ((Pair*)print->info)->cnt);
-        print = print->next;
-    }
+//     // Sort the list
+//     list_sort(&res, cmp_pair);
+//     List print = res;
+//     int len = length(res);
+//     for(int i = 0; i < min(len,10) ; i++){
+//         printf("%d. %s (%d mutual connections)\n", i+1, ((Pair*)print->info)->user->username, ((Pair*)print->info)->cnt);
+//         print = print->next;
+//     }
 
-    // Cleaning to avoid memory leak
-    List cleaner = res;
-    while (cleaner != NULL) {
-        Pair* p = (Pair*)cleaner->info;
-        free(p);
-        cleaner = cleaner->next;
-    }
+//     // Cleaning to avoid memory leak
+//     List cleaner = res;
+//     while (cleaner != NULL) {
+//         Pair* p = (Pair*)cleaner->info;
+//         free(p);
+//         cleaner = cleaner->next;
+//     }
     
-    while (!empty(res)) {
-        pop_front(&res); 
-    }
-}
+//     while (!empty(res)) {
+//         pop_front(&res); 
+//     }
+// }
