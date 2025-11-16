@@ -12,6 +12,7 @@
 #include "graph.h"
 #include "linked-list.h"
 #include "mesinkarakter.h"
+#include "mesinkata.h"
 
 #include "save.h"
 #include "load.h"
