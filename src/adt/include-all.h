@@ -13,4 +13,7 @@
 #include "linked-list.h"
 #include "mesinkarakter.h"
 
+#include "save.h"
+#include "load.h"
+
 #endif
