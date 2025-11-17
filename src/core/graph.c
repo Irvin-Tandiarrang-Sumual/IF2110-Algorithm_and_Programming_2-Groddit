@@ -22,59 +22,38 @@ int cmp_pair(void* a, void* b) {
 // ============================================================================
 
 void follow(User* user,User* other){
-    List adj = user->following;
     // Check if the user is already followed or not
-    while( adj != NULL ){
-        if( strcmp((char*)(adj->info),other->username) == 0 ){
-            printf("Anda sudah mengikuti %s.\n", other->username);
-            return;
-        }
-        adj = adj->next;
+    if( user->following[other->uID] == true ) {
+        printf("Anda sudah mengikuti %s.\n", other->username);
+        return;
     }
-
-    push_back(&(other->follower), user);
-    push_back(&(user->following), other);
+    user->following[other->uID] = other;
+    other->follower[user->uID] = user;
 }
 
 void unfollow(User* user,User* other){
-    List adj = user->following;
-    int found = 0;
-    // Check if the user is already followed or not
-    while( adj != NULL ){
-        if( strcmp((char*)(adj->info),other->username) == 0 ){
-            found = 1;
-            break;
-        }
-        adj = adj->next;
-    }
-
-    if( found == 0 ){
+    if( user->following[other->uID] == false ) {
         printf("Anda belum mengikuti %s\n", other->username);
+        return;
     }
-    list_delete(&(other->follower), user);
-    list_delete(&(user->following), other);
+    user->following[other->uID] = NULL;
+    other->follower[user->uID] = NULL;
 }
 
 void display_followers(User* user){
     printf("Pengikut %s:\n", user->username);
-    List temp = user->follower;
-    int cnt = 1;
-    while( temp != NULL ){
-        printf("%d. %s\n", cnt, (char*)(temp->info));
-        cnt++;
-        temp = temp->next;
+    for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
+        if( user->follower[cnt] == NULL ) continue;
+        printf("%d. %s\n", cnt, (char*)(user->follower[cnt]->username));
     }
     return;
 }
 
 void display_following(User* user){
-    printf("%s mengikuti:\n", user->username);
-    List temp = user->following;
-    int cnt = 1;
-    while( temp != NULL ){
-        printf("%d. %s\n", cnt, (char*)temp->info);
-        cnt++;
-        temp = temp->next;
+    printf("Pengikut %s:\n", user->username);
+    for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
+        if( user->following[cnt] == NULL ) continue;
+        printf("%d. %s\n", cnt, (char*)(user->following[cnt]->username));
     }
     return;
 }

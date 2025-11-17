@@ -3,8 +3,9 @@
 
 #include <stdlib.h>
 #include "graph.h"
+#include "boolean.h"
 
-#define MAXUSER 1001
+#define MAXUSER 1000
 
 typedef struct Comment{
     // 1-index
@@ -48,7 +49,8 @@ typedef struct User{
     char* password;
     int karma;
     int uID; // Versi integer dari userID
-    List follower, following;
+    User* follower[MAXUSER];
+    User* following[MAXUSER];
     // TODO : date
 } User;
 
