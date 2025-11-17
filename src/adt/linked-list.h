@@ -3,6 +3,7 @@
 
 #include <stdlib.h>
 #include "adt-sederhana.h"
+#include "boolean.h"
 
 extern List listComment, listSocial, listSubgroddit, listVoting,
             listVoting, listPost, listUser;
@@ -88,10 +89,6 @@ boolean empty(List l){
     return false;
 }
 
-boolean empty(List l){
-    return (l == NULL);
-}
-
 void pop_front(List* list) {
     if (*list == NULL) {
         return;
@@ -114,4 +111,8 @@ int length(List list) {
 
     return count;
 }
+
+void pop_back(List* list);
+
+void print_list(List* list);
 #endif

@@ -41,3 +41,60 @@ void push_back(List* list, void* data) {
 
     temp->next = newData;
 }
+
+// Menghapus elemen terakhir pada list
+void pop_back(List* list) {
+    if (*list == NULL) {
+        return;
+    }
+
+    if ((*list)->next == NULL) {
+        free(*list);
+        *list = NULL;
+        return;
+    }
+
+    Address temp = *list;
+    while (temp->next->next != NULL) {
+        temp = temp->next;
+    }
+
+    Address deleteNode = temp->next;
+    temp->next = NULL;
+    free(deleteNode); 
+}
+
+void list_print(List list){
+    List temp = list;
+    while(temp != NULL){
+        printf("%c", *((char*)temp->info));
+    }
+    printf("\n");
+}
+
+void* pop_back_get_info(List* list) {
+    if (*list == NULL) {
+        return NULL;
+    }
+
+    void* info_data = NULL;
+
+    if ((*list)->next == NULL) {
+        info_data = (*list)->info;
+        free(*list);
+        *list = NULL;
+        return info_data;
+    }
+
+    Address temp = *list;
+    while (temp->next->next != NULL) {
+        temp = temp->next;
+    }
+
+    Address deleteNode = temp->next;
+    info_data = deleteNode->info;
+    temp->next = NULL;
+    free(deleteNode); 
+    
+    return info_data;
+}

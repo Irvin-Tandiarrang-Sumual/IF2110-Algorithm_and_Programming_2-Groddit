@@ -1,6 +1,7 @@
 #include "../adt/graph.h"
 #include "../adt/boolean.h"
 #include "../utils/algorithms.h"
+#include <stdio.h>
 
 // ========================= Helper struct ====================================
 typedef struct {
@@ -157,5 +158,77 @@ void recommendation(User* user){
     
     while (!empty(res)) {
         pop_front(&res); 
+    }
+}
+
+// ===================================== Trie Methods ============================================
+
+void trie_insert(Trie* t, char* c){
+    TrieNode* temp = t->root;
+    if(temp->adj[*c] == NULL){
+        TrieNode* newNode = trie_create_node();
+        temp->adj[*c] = newNode;
+    }
+    if( c == '\0' ) return;
+    trie_insert(temp->adj[*c],c+1);
+}
+
+Trie* trie_create(){
+    Trie* t = (Trie*) malloc(sizeof(Trie));
+    t->root = trie_create_node;
+    return t;
+}
+
+TrieNode* trie_create_node(){
+    TrieNode* newNode = malloc(sizeof(TrieNode));
+    for(int i = 0 ; i < ASCII_SIZE ; i++){
+        newNode->adj[i] = NULL;
+    }
+    return newNode;
+}
+
+// ========================================= Advanced Search ====================================
+
+TrieNode* trie_search(Trie* t,char* c,TrieType type){
+    TrieNode* temp = t->root;
+    char* str = c;
+    while( *c != '\0' ){
+        if( temp->adj[*c] == NULL ){
+            switch(type){
+                case NAME:
+                    printf("Tidak terdapat pengguna dengan prefix username: %s\n", str);
+                    break;
+                case SUB:
+                    printf("Tidak terdapat subgroddit dengan prefix: %s\n", str);
+                    break;
+                case POST:
+                    printf("Tidak terdapat postingan dengan  prefix: %s\n", str);
+                    break;
+            }
+            return NULL;
+        }
+        temp = temp->adj[*c];
+        c++;
+    }
+    return temp;
+}
+
+void trie_generate_suffix(TrieNode* t, List* l) {
+    if (t == NULL) return;
+    
+    TrieNode* temp = t;
+    for (int i = 0; i < ASCII_SIZE; i++) {
+        if (i == 0 && temp->adj[i] != NULL) {
+            list_print(*l);
+        }
+        if (i != 0 && temp->adj[i] != NULL) {
+            char* newChar = (char*)malloc(sizeof(char));
+            *newChar = i;
+            push_back(l, newChar);
+            trie_generate_suffix(temp->adj[i], l);
+            
+            void* dataToFree = pop_back_get_info(l);
+            free(dataToFree);
+        }
     }
 }
