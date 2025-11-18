@@ -31,5 +31,7 @@ void SALINKATAPARSE();
  F.S.: currentKata berisi kata yang sudah diakuisisi;
  cc = BLANK atau cc = MARK;
  cc adalah karakter sesudah karakter terakhir yang diakuisisi */
+ int kataToIntParse(KataParse k);
+ void copyWordParse(Word* w, KataParse p);
 
 #endif

@@ -12,7 +12,16 @@ boolean saveComment(char* filename) {
     Node* temp = listComment;
     while (temp != NULL) {
         Comment *com = COMMENT(temp);
-        fprintf(f,"%d,%s,%s,%d,\"%s\",%d,%d\n",com->comment_id,com->post_id,com->author_id,com->parent_comment_id,com->content,com->upvotes,com->downvotes);
+        fprintf(f, 
+            "%d,%s,%s,%d,\"%s\",%d,%d\n",
+            com->comment_id,
+            com->post_id.TabWord,
+            com->author_id.TabWord,
+            com->parent_comment_id,
+            com->content.TabWord,
+            com->upvotes,
+            com->downvotes
+        );
         temp = temp->next;
     }
     fclose(f);
@@ -31,13 +40,18 @@ boolean saveSocial(char* filename) {
     Node* temp = listSocial;
     while (temp != NULL) {
         Social *soc = SOCIAL(temp);
-        fprintf(f,"%s,%s\n",soc->follower_id,soc->following_id);
+        fprintf(f, 
+            "%s,%s\n",
+            soc->follower_id.TabWord,
+            soc->following_id.TabWord
+        );
         temp = temp->next;
     }
 
     fclose(f);
     return true;
 }
+
 
 boolean saveSubgroddit(char* filename) {
     FILE *f = fopen(filename, "w");
@@ -51,7 +65,11 @@ boolean saveSubgroddit(char* filename) {
     Node* temp = listSubgroddit;
     while (temp != NULL) {
         Subgroddit *sub = SUBGRODDI(temp);
-        fprintf(f,"%s,%s\n",sub->subgroddit_id,sub->name);
+        fprintf(f, 
+            "%s,%s\n", 
+            sub->subgroddit_id.TabWord,
+            sub->name.TabWord
+        );
         temp = temp->next;
     }
 
@@ -90,7 +108,13 @@ boolean saveVoting(char* filename) {
             vote_string = "DOWNVOTE";
         }
 
-        fprintf(f,"%s,%s,%s,%s\n",v->user_id,target_string,v->target_id,vote_string);
+        fprintf(f, 
+            "%s,%s,%s,%s\n", 
+            v->user_id.TabWord,
+            target_string,
+            v->target_id.TabWord,
+            vote_string
+        );
         temp = temp->next;
     }
 
@@ -110,7 +134,17 @@ boolean savePost(char* filename) {
     Node* temp = listPost;
     while (temp != NULL) {
         Post *p = POST(temp);
-        fprintf(f,"%s,%s,%s,\"%s\",\"%s\",%s,%d,%d\n",p->post_id,p->subgroddit_id,p->author_id,p->title,p->content,p->created_at,p->upvotes,p->downvotes);
+        fprintf(f, 
+            "%s,%s,%s,\"%s\",\"%s\",%s,%d,%d\n", 
+            p->post_id.TabWord,
+            p->subgroddit_id.TabWord,
+            p->author_id.TabWord,
+            p->title.TabWord,
+            p->content.TabWord,
+            p->created_at.TabWord,
+            p->upvotes,
+            p->downvotes
+        );
         temp = temp->next;
     }
 
@@ -130,7 +164,14 @@ boolean saveUser(char* filename) {
     Node* temp = listUser;
     while (temp != NULL) {
         User *u = USER(temp);
-        fprintf(f,"%s,%s,%s,%d,%s\n",u->user_id,u->username,u->password,u->karma,u->created_at);
+        fprintf(f, 
+            "%s,%s,%s,%d,%s\n", 
+            u->user_id.TabWord,
+            u->username.TabWord,
+            u->password.TabWord,
+            u->karma,
+            u->created_at.TabWord
+        );
         temp = temp->next;
     }
 

@@ -64,3 +64,28 @@ void SALINKATAPARSE() {
     } /* ccParse = MARKPARSE or ccParse = BLANK */
     currentKataParse.length = i;
 }
+
+int kataToIntParse(KataParse k) {
+    int minus = 1;
+    int i = 0;
+    int akhir = 0;
+
+    if (k.length > 0 && k.buffer[0] == '-') {
+        minus = -1;
+        i = 1;
+    }
+
+    for (int j = i ; j < k.length ; j++) {
+        akhir = akhir * 10 + (k.buffer[j] - '0');
+    }
+    return minus * akhir;
+}
+
+void copyWordParse(Word* w, KataParse p) {
+    w->Length = p.length;
+    for (int i = 0 ; i < p.length ; i++) {
+        w->TabWord[i] = p.buffer[i];
+    }
+    w->TabWord[w->Length] = '\0';
+}
+

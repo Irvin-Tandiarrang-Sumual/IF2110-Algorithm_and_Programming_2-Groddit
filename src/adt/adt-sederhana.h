@@ -2,33 +2,34 @@
 #define ADTSEDERHANA_H
 
 #include <stdlib.h>
+#include "include-all.h"
 
 typedef struct Comment{
     // 1-index
     int comment_id;
     // post_id : P001
-    char* post_id;
+    Word post_id;
     // author_id : USER001
-    char* author_id;
+    Word author_id;
     // parent_comment_id : -1 = root, x = parent's comment_id
     int parent_comment_id;
-    char* content;
+    Word content;
     int upvotes;
     int downvotes;
 } Comment;
 
 typedef struct Social{
     // follower_id : USER001
-    char* follower_id;
+    Word follower_id;
     // following_id : USER002
-    char* following_id;
+    Word following_id;
 } Social;
 
 typedef struct Subgroddit{
     // subgroddit_id : S001
-    char* subgroddit_id;
+    Word subgroddit_id;
     // start with r/
-    char* name;
+    Word name;
 } Subgroddit;
 
 
@@ -46,36 +47,36 @@ typedef enum {
 
 typedef struct Voting{
     // user_id : USER001
-    char* user_id;
+    Word user_id;
     // target_type : POST atau COMMENT
     TargetType target_type;
     // target_id : P001
-    char* target_id ;
+    Word target_id ;
     // vote_type : UPVOTE atau DOWNVOTE
     VoteType vote_type;
 } Voting;
 
 typedef struct Post{
     // post_id : P001
-    char* post_id;
+    Word post_id;
     // subgroddit_id : S001
-    char* subgroddit_id;
+    Word subgroddit_id;
     // author_id : USER001
-    char* author_id;
-    char* title;
-    char* content;
-    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    Word author_id;
+    Word title;
+    Word content;
+    Word created_at; // format :  "YYYY-MM-DD HH:MM:SS"
     int upvotes;
     int downvotes;
 } Post;
 
 typedef struct User{
     // user_id : P001;
-    char* user_id;
-    char* username;
-    char* password;
+    Word user_id;
+    Word username;
+    Word password;
     int karma;
-    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    Word created_at; // format :  "YYYY-MM-DD HH:MM:SS"
 } User;
 
 #endif
