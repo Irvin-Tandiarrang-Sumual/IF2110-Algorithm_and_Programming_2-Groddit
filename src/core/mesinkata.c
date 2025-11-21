@@ -1,0 +1,91 @@
+#include "../adt/include-all.h"
+
+boolean EndWord;
+Word currentWord;
+
+void IgnoreBlanks() {
+    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r' || currentChar == '\t'){
+        ADV();
+    }
+}
+
+void STARTWORD(){
+    START();
+    IgnoreBlanks();
+    if (currentChar == MARK)
+    {
+        EndWord = true;
+    }
+    else
+    {
+        EndWord = false;
+        CopyWord();
+    }
+}
+
+void ADVWORD(){
+    IgnoreBlanks();
+    if (currentChar == MARK)
+    {
+        EndWord = true;
+    }
+    else
+    {
+        EndWord = false;
+        CopyWord();
+        IgnoreBlanks();
+    }
+}
+
+void CopyWord(){
+    currentWord.Length = 0;
+    while (currentChar != BLANK && currentChar != MARK && currentChar != '\n' && currentChar != '\r' && currentChar != '\t')
+    {
+        if (currentWord.Length < NMax){ 
+            currentWord.TabWord[currentWord.Length++] = currentChar;
+            ADV();
+        }
+        else
+            break;
+    }
+}
+
+boolean IsWordEqual(Word W, char *str) {
+    int i = 0;
+    while (str[i] != '\0' && i < W.Length && W.TabWord[i] == str[i]) {
+        i++;
+    }
+    return (i == W.Length && str[i] == '\0');
+}
+
+boolean IsAllDigit(Word W) {
+    if (W.Length == 0) return false;
+    for (int i = 0; i < W.Length; i++) {
+        if (W.TabWord[i] < '0' || W.TabWord[i] > '9') return false;
+    }
+    return true;
+}
+
+int WordToInt(Word W, boolean *valid) {
+    int result = 0;
+    *valid = IsAllDigit(W);
+    if (!(*valid)) return 0;
+
+    for (int i = 0; i < W.Length; i++) {
+        result = result * 10 + (W.TabWord[i] - '0');
+    }
+    return result;
+}
+
+void WordToString(Word W, char *s) {
+    for (int i = 0; i < W.Length; i++) {
+        s[i] = W.TabWord[i];
+    }
+    s[W.Length] = '\0';
+}
+
+void PrintWord(Word W) {
+    for (int i = 0; i < W.Length; i++) {
+        putchar(W.TabWord[i]);
+    }
+}
