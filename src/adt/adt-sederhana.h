@@ -89,4 +89,32 @@ typedef struct User{
 extern User* curUser;
 extern int userCount = 0;
 
+
+// ==================================== CONSTRUCTOR ====================================
+
+/*Comment Constructor*/
+Comment createComment(int comment_id, char* post_id, char* author_id, 
+                        int parent_comment_id, char* content, int upvotes, 
+                        int downvotes);
+/*Social Constructor*/
+Social createSocial(char* follower_id, char* following_id);
+
+/*Subgroddit Constructor*/
+Subgroddit createSubgroddit(char* subgroddit_id, char* name);
+
+/*User Constructor*/
+User createUser(char* user_id, char* username, char* password, int karma, 
+                char* created_at);
+
+/*Post Constructor*/
+Post createPost(char* post_id, char* subgroddit_id, char* author_id,
+                char* title, char* content, char* created_at,
+                int upvotes, int downvotes);
+
+/*Voting Constructor*/
+Voting createVoting(char* user_id, TargetType target_type, 
+                    char* target_id, VoteType vote_type);
+
+
+
 #endif
