@@ -4,9 +4,7 @@
 #include <stdlib.h>
 #include "adt-sederhana.h"
 #include "boolean.h"
-
-extern List listComment, listSocial, listSubgroddit, listVoting,
-            listVoting, listPost, listUser;
+#include <stdio.h>
 
 #define COMMENT(node)  ((Comment*)((node)->info))
 #define SOCIAL(node)   ((Social*)((node)->info))
@@ -26,93 +24,32 @@ typedef struct Node{
 
 typedef Address List;
 
+extern List listComment, listSocial, listSubgroddit, listVoting,
+            listVoting, listPost, listUser;
 // ========================================= LIST METHODS =========================================
 
 // Membuat node baru dengan data dari parameter
-Node* create_node(void* data){
-    Node* node = (Node*) malloc(sizeof(Node));
-    node->info = data;
-    node->next = NULL;
-    return node;
-}
+Node* create_node(void* data);
 
 // Mengembalikan elemen terakhir pada list
-Node* back(List list){
-    // Empty list case
-    if( list == NULL ){
-        return NULL;
-    }
-
-    Node* temp = list;
-    while( temp->next != NULL ){
-        temp = temp->next;
-    }
-    return temp;
-}
+Node* back(List list);
 
 // Menambahkan elemen baru pada akhir list
-void push_back(List* list,void* data){
-    if (*list == NULL) {
-        *list = create_node(data);
-        return;
-    }
-
-    Node* temp = back(*list);
-    temp->next = create_node(data);
-}
+void push_back(List* list,void* data);
 
 // Menghapus suatu key pada linked list
-void list_delete(List *L, void *key) {
-    Address curr = *L;
-    Address prev = NULL;
+void list_delete(List *L, void *key);
 
-    while (curr != NULL) {
-        if (curr->info == key) {
+boolean empty(List l);
 
-            if (prev == NULL)
-                *L = curr->next;
-            else
-                prev->next = curr->next;
+void pop_front(List* list);
 
-            // free(curr->info); Might cause memory leak
-            free(curr);
-            return;
-        }
-
-        prev = curr;
-        curr = curr->next;
-    }
-}
-
-boolean empty(List l){
-    if( l == NULL ) return true;
-    return false;
-}
-
-void pop_front(List* list) {
-    if (*list == NULL) {
-        return;
-    }
-
-    Address temp = *list;
-    
-    *list = (*list)->next;
-    free(temp);
-}
-
-int length(List list) {
-    int count = 0;
-    Address temp = list;
-
-    while (temp != NULL) {
-        count++;
-        temp = temp->next; 
-    }
-
-    return count;
-}
+int length(List list);
 
 void pop_back(List* list);
 
-void print_list(List* list);
+void* pop_back_get_info(List* list) ;
+
+void list_print(List list);
+
 #endif

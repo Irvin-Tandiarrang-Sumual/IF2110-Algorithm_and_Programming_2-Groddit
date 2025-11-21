@@ -34,12 +34,22 @@ void display_followers(User* user);
 
 void display_following(User* user);
 
+void display_following(User* user);
+
+void recommendation(User* user);
+
 // ===================================== Trie Methods ==========================================
 
-void trie_insert(Trie* t, char* c);
+void trie_insert(TrieNode* t, char* c);
 
 Trie* trie_create();
 
 TrieNode* trie_create_node();
+
+void trie_advanced_search(Trie* t,char* c,TrieType type);
+
+void trie_generate_suffix(TrieNode* t, List* l,char* pref);
+
+TrieNode* trie_search(Trie* t,char* c,TrieType type);
 
 #endif

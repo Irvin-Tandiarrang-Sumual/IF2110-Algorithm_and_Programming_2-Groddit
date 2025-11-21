@@ -1,4 +1,4 @@
-#include "adt/include-all.h"
+#include "adt/adt-sederhana.h"
 
 /*Comment Constructor*/
 Comment createComment(int comment_id, char* post_id, char* author_id, 

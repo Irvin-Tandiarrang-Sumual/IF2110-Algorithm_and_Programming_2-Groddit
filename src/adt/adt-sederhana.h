@@ -2,7 +2,6 @@
 #define ADTSEDERHANA_H
 
 #include <stdlib.h>
-#include "graph.h"
 #include "boolean.h"
 
 #define MAXUSER 1000
@@ -49,8 +48,8 @@ typedef struct User{
     char* password;
     int karma;
     int uID; // Versi integer dari userID
-    User* follower[MAXUSER];
-    User* following[MAXUSER];
+    struct User* follower[MAXUSER];
+    struct User* following[MAXUSER];
     // TODO : date
 } User;
 

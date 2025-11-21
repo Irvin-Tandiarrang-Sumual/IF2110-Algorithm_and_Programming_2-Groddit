@@ -1,4 +1,5 @@
 #include "../adt/linked-list.h"
+#include <stdio.h>
 
 // ========================================= LIST METHODS =========================================
 
@@ -42,6 +43,11 @@ void push_back(List* list, void* data) {
     temp->next = newData;
 }
 
+boolean empty(List l){
+    if( l == NULL ) return true;
+    return false;
+}
+
 // Menghapus elemen terakhir pada list
 void pop_back(List* list) {
     if (*list == NULL) {
@@ -64,12 +70,58 @@ void pop_back(List* list) {
     free(deleteNode); 
 }
 
+void pop_front(List* list) {
+    if (*list == NULL) {
+        return;
+    }
+
+    Address temp = *list;
+    
+    *list = (*list)->next;
+    free(temp);
+}
+
+int length(List list) {
+    int count = 0;
+    Address temp = list;
+
+    while (temp != NULL) {
+        count++;
+        temp = temp->next; 
+    }
+
+    return count;
+}
+
 void list_print(List list){
     List temp = list;
     while(temp != NULL){
         printf("%c", *((char*)temp->info));
+        temp = temp->next;
     }
     printf("\n");
+}
+
+void list_delete(List *L, void *key) {
+    Address curr = *L;
+    Address prev = NULL;
+
+    while (curr != NULL) {
+        if (curr->info == key) {
+
+            if (prev == NULL)
+                *L = curr->next;
+            else
+                prev->next = curr->next;
+
+            // free(curr->info); Might cause memory leak
+            free(curr);
+            return;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
 }
 
 void* pop_back_get_info(List* list) {
