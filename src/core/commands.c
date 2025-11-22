@@ -6,6 +6,7 @@
 #include "../adt/adt-sederhana.h"
 #include <time.h>
 
+// ======================================= F01 =======================================
 void handle_register(){
     if( loggedIn == true ){
         printf("Anda tidak dapat melakukan registrasi karena");
@@ -113,4 +114,9 @@ void handle_logout(){
     // Logout
     curUser = NULL;
     loggedIn = false;
+}
+
+void handle_quit(){
+    puts("Anda telah keluar dari program Groddit.\n");
+    exit(0);
 }
