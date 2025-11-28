@@ -19,7 +19,7 @@ typedef struct Trie {
 typedef enum{
     NAME,
     SUB,
-    POST,
+    TRIEPOST,
 } TrieType;
  
 extern Trie trie[3];

@@ -84,38 +84,53 @@ typedef struct User{
     int uID; // Versi integer dari userID
     struct User* follower[MAXUSER];
     struct User* following[MAXUSER];
-    // TODO : date
-    char* created_at;
 } User;
 
 extern User* curUser;
-extern int userCount = 0;
+extern int userCount;
 
 
 // ==================================== CONSTRUCTOR ====================================
 
-/*Comment Constructor*/
-Comment createComment(int comment_id, char* post_id, char* author_id, 
-                        int parent_comment_id, char* content, int upvotes, 
-                        int downvotes);
-/*Social Constructor*/
-Social createSocial(char* follower_id, char* following_id);
+/* Comment Constructor */
+Comment createComment(int comment_id,
+                      const char* post_id,
+                      const char* author_id,
+                      int parent_comment_id,
+                      const char* content,
+                      int upvotes,
+                      int downvotes);
 
-/*Subgroddit Constructor*/
-Subgroddit createSubgroddit(char* subgroddit_id, char* name);
+/* Social Constructor */
+Social createSocial(const char* follower_id,
+                    const char* following_id);
 
-/*User Constructor*/
-User createUser(char* user_id, char* username, char* password, int karma, 
-                char* created_at);
+/* Subgroddit Constructor */
+Subgroddit createSubgroddit(const char* subgroddit_id,
+                            const char* name);
 
-/*Post Constructor*/
-Post createPost(char* post_id, char* subgroddit_id, char* author_id,
-                char* title, char* content, char* created_at,
-                int upvotes, int downvotes);
+/* User Constructor */
+User createUser(const char* user_id,
+                const char* username,
+                const char* password,
+                int karma,
+                const char* created_at);
 
-/*Voting Constructor*/
-Voting createVoting(char* user_id, TargetType target_type, 
-                    char* target_id, VoteType vote_type);
+/* Post Constructor */
+Post createPost(const char* post_id,
+                const char* subgroddit_id,
+                const char* author_id,
+                const char* title,
+                const char* content,
+                const char* created_at,
+                int upvotes,
+                int downvotes);
+
+/* Voting Constructor */
+Voting createVoting(const char* user_id,
+                    TargetType target_type,
+                    const char* target_id,
+                    VoteType vote_type);
 
 
 

@@ -24,7 +24,7 @@ int cmp_pair(void* a, void* b) {
 void follow(User* user,User* other){
     // Check if the user is already followed or not
     if( user->following[other->uID] != NULL ) {
-        printf("Anda sudah mengikuti %s.\n", other->username);
+        printf("Anda sudah mengikuti %s.\n", other->username.buffer);
         return;
     }
     user->following[other->uID] = other;
@@ -33,7 +33,7 @@ void follow(User* user,User* other){
 
 void unfollow(User* user,User* other){
     if( user->following[other->uID] != NULL ) {
-        printf("Anda belum mengikuti %s\n", other->username);
+        printf("Anda belum mengikuti %s\n", other->username.buffer);
         return;
     }
     user->following[other->uID] = NULL;
@@ -41,19 +41,19 @@ void unfollow(User* user,User* other){
 }
 
 void display_followers(User* user){
-    printf("Pengikut %s:\n", user->username);
+    printf("Pengikut %s:\n", user->username.buffer);
     for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
         if( user->follower[cnt] == NULL ) continue;
-        printf("%d. %s\n", cnt, (char*)(user->follower[cnt]->username));
+        printf("%d. %s\n", cnt, (char*)(user->follower[cnt]->username.buffer));
     }
     return;
 }
 
 void display_following(User* user){
-    printf("Pengikut %s:\n", user->username);
+    printf("Pengikut %s:\n", user->username.buffer);
     for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
         if( user->following[cnt] == NULL ) continue;
-        printf("%d. %s\n", cnt, (char*)(user->following[cnt]->username));
+        printf("%d. %s\n", cnt, (char*)(user->following[cnt]->username.buffer));
     }
     return;
 }
@@ -150,7 +150,7 @@ void recommendation(User* user) {
     
     for (int i = 0; i < min(len, 10); i++) {
         if( ((Pair*)print->info)->cnt == 0 ) continue;
-        printf("%d. %s (%d mutual connections)\n", i + 1, ((Pair*)print->info)->user->username, ((Pair*)print->info)->cnt);
+        printf("%d. %s (%d mutual connections)\n", i + 1, ((Pair*)print->info)->user->username.buffer, ((Pair*)print->info)->cnt);
         print = print->next;
     }
 
@@ -214,7 +214,7 @@ TrieNode* trie_search(Trie* t,char* c,TrieType type){
                 case SUB:
                     printf("Tidak terdapat subgroddit dengan prefix: %s\n", str);
                     break;
-                case POST:
+                case TRIEPOST:
                     printf("Tidak terdapat postingan dengan  prefix: %s\n", str);
                     break;
             }

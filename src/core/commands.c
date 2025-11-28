@@ -2,14 +2,14 @@
 #include "../adt/graph.h"
 #include "../adt/mesinkata.h"
 #include "../adt/commands.h"
-#include "../adt/string.h"
+#include "../adt/adt-string.h"
 #include "../adt/adt-sederhana.h"
 #include <time.h>
 
 void handle_register(){
     if( loggedIn == true ){
         printf("Anda tidak dapat melakukan registrasi karena");
-        printf("telah login sebagai %s\n", curUser->username);
+        printf("telah login sebagai %s\n", curUser->username.buffer);
         return;
     }
 
@@ -23,7 +23,8 @@ void handle_register(){
     puts("Masukkan username:");
     STARTWORD(' ');
     
-    Word usernameInput = currentWord; 
+    char usernameInput[256];
+    WordToString(currentWord, usernameInput);
     
     // Cek apakah terdapat trash value
     ADVWORD(' ');
@@ -56,15 +57,15 @@ void handle_register(){
     // Successful register
     User* newUser = malloc(sizeof(User));
     userCount++;
-    *newUser =  createUser(userCount, usernameInput.TabWord, currentWord.TabWord, 0, time(NULL));
+    *newUser =  createUser(userCount, usernameInput, currentWord.TabWord, 0, time(NULL));
     push_back(&listUser, newUser);
-    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit", usernameInput.TabWord);
+    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit", usernameInput);
 }
 
 void handle_login(){
     // Handl kasus jika sudah login
     if( loggedIn ){
-        printf("Anda telah login sebagai %s\n", curUser->username);
+        printf("Anda telah login sebagai %s\n", curUser->username.buffer);
         return;
     }
 
@@ -99,7 +100,7 @@ void handle_login(){
         curUser = t->info;
     }
     else{
-        pust("\nPassword yang diinput salah!\n");
+        puts("\nPassword yang diinput salah!\n");
     }
 }
 

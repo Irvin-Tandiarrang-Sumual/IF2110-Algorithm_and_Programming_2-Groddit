@@ -24,4 +24,6 @@ void string_copyStringToString(char *hasil, int maxLength, const char *sumber);
 
 void string_concat(char *hasil, int maxLength, const char *sumber);
 
+void string_intToStr(int n, char *buf);
+
 #endif

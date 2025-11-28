@@ -192,7 +192,7 @@ boolean SAVE() {
 
     printf("Masukkan nama folder penyimpanan : ");
 
-    STARTWORD();
+    STARTWORD(' ');
 
     if (EndWord) {
         printf("Input folder tidak valid.\n");
@@ -219,7 +219,7 @@ boolean SAVE() {
         }
 
         
-        ADVWORD();
+        ADVWORD(' ');
     }
 
     string_copyStringToString(namaFolder, sizeof(namaFolder), temp);
