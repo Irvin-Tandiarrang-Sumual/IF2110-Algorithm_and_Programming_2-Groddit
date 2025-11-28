@@ -261,107 +261,216 @@ void parseString(CommandInput *cmd, char hasil[NMax]) {
 int main() {
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
-    printf(">>> ");
 
-    CommandInput input = takeCommmand();
+    boolean running = true;
 
-    if (input.type == PERINTAH_REGISTER) {
-        printf("do REGISTER\n");
-        int hasilint = parseInteger(&input);
-        char hasilstring[NMax];
-        parseString(&input, hasilstring);
-        printf("%d\n", hasilint);
-        printf("%s", hasilstring);
-    }
-    else if (input.type == PERINTAH_LOGIN) {
-        printf("do LOGIN\n");
-    }
-    else if (input.type == PERINTAH_LOGOUT) {
-        printf("do LOGOUT\n");
-    }
-    else if (input.type == PERINTAH_QUIT) {
-        printf("do QUIT\n");
-    }
-    else if (input.type == PERINTAH_PROFILE) {
-        printf("do PROFILE\n");
-    }
-    else if (input.type == PERINTAH_POST) {
-        printf("do POST\n");
-    }
-    else if (input.type == PERINTAH_VIEW_POST) {
-        printf("do VIEW_POST\n");
-    }
-    else if (input.type == PERINTAH_DELETE_POST) {
-        printf("do DELETE_POST\n");
-    }
-    else if (input.type == PERINTAH_CREATE_SUBGRODDIT) {
-        printf("do CREATE_SUBGRODDIT\n");
-    }
-    else if (input.type == PERINTAH_VIEW_SUBGRODDIT) {
-        printf("do VIEW_SUBGRODDIT\n");
-    }
-    else if (input.type == PERINTAH_COMMENT) {
-        printf("do COMMENT\n");
-    }
-    else if (input.type == PERINTAH_DELETE_COMMENT) {
-        printf("do DELETE_COMMENT\n");
-    }
-    else if (input.type == PERINTAH_UPVOTE_POST) {
-        printf("do UPVOTE_POST\n");
-    }
-    else if (input.type == PERINTAH_DOWNVOTE_POST) {
-        printf("do DOWNVOTE_POST\n");
-    }
-    else if (input.type == PERINTAH_UNDO_VOTE_POST) {
-        printf("do UNDO_VOTE_POST\n");
-    }
-    else if (input.type == PERINTAH_UPVOTE_COMMENT) {
-        printf("do UPVOTE_COMMENT\n");
-    }
-    else if (input.type == PERINTAH_DOWNVOTE_COMMENT) {
-        printf("do DOWNVOTE_COMMENT\n");
-    }
-    else if (input.type == PERINTAH_UNDO_VOTE_COMMENT) {
-        printf("do UNDO_VOTE_COMMENT\n");
-    }
-    else if (input.type == PERINTAH_FOLLOW) {
-        printf("do FOLLOW\n");
-    }
-    else if (input.type == PERINTAH_UNFOLLOW) {
-        printf("do UNFOLLOW\n");
-    }
-    else if (input.type == PERINTAH_FOLLOWERS) {
-        printf("do FOLLOWERS\n");
-    }
-    else if (input.type == PERINTAH_FOLLOWING) {
-        printf("do FOLLOWING\n");
-    }
-    else if (input.type == PERINTAH_SAVE) {
-        printf("do SAVE\n");
-    }
-    else if (input.type == PERINTAH_LOAD) {
-        printf("do LOAD\n");
-    }
-    else if (input.type == PERINTAH_SHOW_FEED) {
-        printf("do SHOW_FEED\n");
-    }
-    else if (input.type == PERINTAH_TRENDING) {
-        printf("do TRENDING\n");
-    }
-    else if (input.type == PERINTAH_SEARCH_USER) {
-        printf("do SEARCH_USER\n");
-    }
-    else if (input.type == PERINTAH_SEARCH_POST) {
-        printf("do SEARCH_POST\n");
-    }
-    else if (input.type == PERINTAH_SEARCH_SUBGRODDIT) {
-        printf("do SEARCH_SUBGRODDIT\n");
-    }
-    else if (input.type == PERINTAH_FRIEND_RECOMMENDATION) {
-        printf("do FRIEND_RECOMMENDATION\n");
-    }
-    else {
-        printf("command invalid\n");
+    while (running) {
+        printf(">>> ");
+
+        CommandInput input = takeCommmand();
+        
+
+        if (input.type == PERINTAH_REGISTER) {
+            printf("do REGISTER\n");
+            int hasilint = parseInteger(&input);
+            char hasilstring[NMax];
+            parseString(&input, hasilstring);
+            printf("%d\n", hasilint);
+            printf("%s", hasilstring);
+        }
+        else if (input.type == PERINTAH_LOGIN) {
+            printf("%d", input.type);
+            printf("do LOGIN\n");
+        }
+        else if (input.type == PERINTAH_LOGOUT) {
+            printf("do LOGOUT\n");
+        }
+        else if (input.type == PERINTAH_QUIT) {
+            printf("do QUIT\n");
+            running = false;
+        }
+        else if (input.type == PERINTAH_PROFILE) {
+            printf("do PROFILE\n");
+        }
+        else if (input.type == PERINTAH_POST) {
+            printf("do POST\n");
+        }
+        else if (input.type == PERINTAH_VIEW_POST) {
+            printf("do VIEW_POST\n");
+        }
+        else if (input.type == PERINTAH_DELETE_POST) {
+            printf("do DELETE_POST\n");
+        }
+        else if (input.type == PERINTAH_CREATE_SUBGRODDIT) {
+            printf("do CREATE_SUBGRODDIT\n");
+        }
+        else if (input.type == PERINTAH_VIEW_SUBGRODDIT) {
+            printf("do VIEW_SUBGRODDIT\n");
+        }
+        else if (input.type == PERINTAH_COMMENT) {
+            printf("do COMMENT\n");
+        }
+        else if (input.type == PERINTAH_DELETE_COMMENT) {
+            printf("do DELETE_COMMENT\n");
+        }
+        else if (input.type == PERINTAH_UPVOTE_POST) {
+            printf("do UPVOTE_POST\n");
+        }
+        else if (input.type == PERINTAH_DOWNVOTE_POST) {
+            printf("do DOWNVOTE_POST\n");
+        }
+        else if (input.type == PERINTAH_UNDO_VOTE_POST) {
+            printf("do UNDO_VOTE_POST\n");
+        }
+        else if (input.type == PERINTAH_UPVOTE_COMMENT) {
+            printf("do UPVOTE_COMMENT\n");
+        }
+        else if (input.type == PERINTAH_DOWNVOTE_COMMENT) {
+            printf("do DOWNVOTE_COMMENT\n");
+        }
+        else if (input.type == PERINTAH_UNDO_VOTE_COMMENT) {
+            printf("do UNDO_VOTE_COMMENT\n");
+        }
+        else if (input.type == PERINTAH_FOLLOW) {
+            printf("do FOLLOW\n");
+        }
+        else if (input.type == PERINTAH_UNFOLLOW) {
+            printf("do UNFOLLOW\n");
+        }
+        else if (input.type == PERINTAH_FOLLOWERS) {
+            printf("do FOLLOWERS\n");
+        }
+        else if (input.type == PERINTAH_FOLLOWING) {
+            printf("do FOLLOWING\n");
+        }
+        else if (input.type == PERINTAH_SAVE) {
+            printf("do SAVE\n");
+            SAVE("");
+        }
+        else if (input.type == PERINTAH_LOAD) {
+            printf("do LOAD\n");
+            if (LOAD("")) {
+                printf("LOAD SUCCESS\n");
+
+                printf("\n=== USERS (len = %d) ===\n", length(listUser));
+                Node *curUser = listUser;
+                int i = 1;
+                while (curUser != NULL) {
+                    User *u = USER(curUser);
+                    printf("#%d: id=%s, username=%s, password=%s, karma=%d, created_at=%s\n",
+                        i,
+                        u->user_id.buffer,
+                        u->username.buffer,
+                        u->password.buffer,
+                        u->karma,
+                        u->created_at.buffer);
+                    curUser = curUser->next;
+                    i++;
+                }
+
+                printf("\n=== SUBGRODDIT (len = %d) ===\n", length(listSubgroddit));
+                Node *curSub = listSubgroddit;
+                i = 1;
+                while (curSub != NULL) {
+                    Subgroddit *sg = SUBGRODDI(curSub);
+                    printf("#%d: id=%s, name=%s\n",
+                        i,
+                        sg->subgroddit_id.buffer,
+                        sg->name.buffer);
+                    curSub = curSub->next;
+                    i++;
+                }
+
+                printf("\n=== POSTS (len = %d) ===\n", length(listPost));
+                Node *curPost = listPost;
+                i = 1;
+                while (curPost != NULL) {
+                    Post *p = POST(curPost);
+                    printf("#%d: id=%s, subgroddit=%s, author=%s, title=%s, content=%s, created_at=%s, up=%d, down=%d\n",
+                        i,
+                        p->post_id.buffer,
+                        p->subgroddit_id.buffer,
+                        p->author_id.buffer,
+                        p->title.buffer,
+                        p->content.buffer,
+                        p->created_at.buffer,
+                        p->upvotes,
+                        p->downvotes);
+                    curPost = curPost->next;
+                    i++;
+                }
+
+                printf("\n=== COMMENTS (len = %d) ===\n", length(listComment));
+                Node *curCom = listComment;
+                i = 1;
+                while (curCom != NULL) {
+                    Comment *c = COMMENT(curCom);
+                    printf("#%d: id=%d, post_id=%s, author_id=%s, parent=%d, content=%s, up=%d, down=%d\n",
+                        i,
+                        c->comment_id,
+                        c->post_id.buffer,
+                        c->author_id.buffer,
+                        c->parent_comment_id,
+                        c->content.buffer,
+                        c->upvotes,
+                        c->downvotes);
+                    curCom = curCom->next;
+                    i++;
+                }
+
+                printf("\n=== SOCIAL (len = %d) ===\n", length(listSocial));
+                Node *curSoc = listSocial;
+                i = 1;
+                while (curSoc != NULL) {
+                    Social *s = SOCIAL(curSoc);
+                    printf("#%d: follower=%s, following=%s\n",
+                        i,
+                        s->follower_id.buffer,
+                        s->following_id.buffer);
+                    curSoc = curSoc->next;
+                    i++;
+                }
+
+                printf("\n=== VOTING (len = %d) ===\n", length(listVoting));
+                Node *curVote = listVoting;
+                i = 1;
+                while (curVote != NULL) {
+                    Voting *v = VOTING(curVote);
+                    printf("#%d: user=%s, target_type=%s, target_id=%s, vote_type=%s\n",
+                        i,
+                        v->user_id.buffer,
+                        (v->target_type == POST ? "POST" : "COMMENT"),
+                        v->target_id.buffer,
+                        (v->vote_type == UPVOTE ? "UPVOTE" : "DOWNVOTE"));
+                    curVote = curVote->next;
+                    i++;
+                }
+
+            } else {
+                printf("LOAD FAILED\n");
+            }
+        }
+        else if (input.type == PERINTAH_SHOW_FEED) {
+            printf("do SHOW_FEED\n");
+        }
+        else if (input.type == PERINTAH_TRENDING) {
+            printf("do TRENDING\n");
+        }
+        else if (input.type == PERINTAH_SEARCH_USER) {
+            printf("do SEARCH_USER\n");
+        }
+        else if (input.type == PERINTAH_SEARCH_POST) {
+            printf("do SEARCH_POST\n");
+        }
+        else if (input.type == PERINTAH_SEARCH_SUBGRODDIT) {
+            printf("do SEARCH_SUBGRODDIT\n");
+        }
+        else if (input.type == PERINTAH_FRIEND_RECOMMENDATION) {
+            printf("do FRIEND_RECOMMENDATION\n");
+        }
+        else {
+            printf("command invalid\n");
+        }
     }
 
     return 0;
