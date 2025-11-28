@@ -5,12 +5,17 @@ typedef struct String {
     int length;
 } String;
 
-void  copy(String* result,const String* str) {
-    for (int i = 0; i < str->length; i++) {
-        result->buffer[i] = str->buffer[i];
+void copy(String* result, const char* str) {
+    int i = 0;
+    
+    while (str[i] != '\0' && i < MAX_SIZE - 1) {
+        result->buffer[i] = str[i];
+        i++;
     }
-    result->buffer[str->length] = '\0';
-    result->length = str->length;
+    
+    result->buffer[i] = '\0';
+    
+    result->length = i;
 }
 
 int strcmp(char* a,char* b){

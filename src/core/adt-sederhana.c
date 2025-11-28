@@ -1,8 +1,8 @@
 #include "adt/include-all.h"
 
 /*Comment Constructor*/
-Comment createComment(int comment_id, const String* post_id, const String* author_id, 
-                        int parent_comment_id, const String* content, int upvotes, 
+Comment createComment(int comment_id, const char* post_id, const char* author_id,
+                        int parent_comment_id, const char* content, int upvotes,
                         int downvotes) {
     Comment temp;
     temp.comment_id = comment_id;
@@ -19,7 +19,7 @@ Comment createComment(int comment_id, const String* post_id, const String* autho
 /*Comment Setter*/
 
 /*Social Constructor*/
-Social createSocial(const String* follower_id, const String* following_id) {
+Social createSocial(const char* follower_id, const char* following_id) {
     Social temp;
     copy(&temp.follower_id, follower_id);
     copy(&temp.following_id, following_id);
@@ -30,7 +30,7 @@ Social createSocial(const String* follower_id, const String* following_id) {
 /*Social Setter*/
 
 /*Subgroddit Constructor*/
-Subgroddit createSubgroddit(const String* subgroddit_id, const String* name) {
+Subgroddit createSubgroddit(const char* subgroddit_id, const char* name) {
     Subgroddit temp;
     copy(&temp.subgroddit_id, subgroddit_id);
     copy(&temp.name, name);
@@ -41,20 +41,24 @@ Subgroddit createSubgroddit(const String* subgroddit_id, const String* name) {
 /*Subgroddit Setter*/
 
 /*User Constructor*/
-User createUser(const String* user_id, const String* username, const String* password, int karma,
-                const String* created_at) {
+User createUser(const char* user_id, const char* username, const char* password, int karma,
+                const char* created_at) {
     User temp;
     copy(&temp.user_id, user_id);
     copy(&temp.username, username);
     copy(&password, password);
     temp.karma = karma;
-    copy(&created_at, created_at);
+    if (created_at != NULL) {
+        copy(&created_at, created_at);
+    } else {
+
+    }
     return temp;
 }
 
 /*Post Constructor*/
-Post createPost(const String* post_id, const String* subgroddit_id, const String* author_id,
-                const String* title, const String* content, const String* created_at,
+Post createPost(const char* post_id, const char* subgroddit_id, const char* author_id,
+                const char* title, const char* content, const char* created_at,
                 int upvotes, int downvotes) {
     Post temp;
     copy(&temp.post_id, post_id);
@@ -70,8 +74,8 @@ Post createPost(const String* post_id, const String* subgroddit_id, const String
 }
 
 /*Voting Constructor*/
-Voting createVoting(const String* user_id, TargetType target_type,
-                    const String* target_id, VoteType vote_type) {
+Voting createVoting(const char* user_id, TargetType target_type,
+                    const char* target_id, VoteType vote_type) {
     Voting temp;
     copy(&temp.user_id, user_id);
     temp.target_type = target_type;
