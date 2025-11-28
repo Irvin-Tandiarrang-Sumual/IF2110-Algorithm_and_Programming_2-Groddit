@@ -6,15 +6,24 @@ boolean EOP;
 static FILE *pita;
 static int retval;
 
-void START(){
+void START() {
     pita = stdin;
-    ADV();
+    retval = fscanf(pita, "%c", &currentChar);
+    if (retval == EOF) {
+        EOP = true;
+        currentChar = MARK;
+    } 
+    else {
+        EOP = (currentChar == MARK);
+    }
 }
-
 void ADV() {
     retval = fscanf(pita, "%c", &currentChar);
-    EOP = (currentChar == MARK);
-    if (EOP) {
-        fclose(pita);
+    if (retval == EOF) {
+        EOP = true;
+        currentChar = MARK;
+    } 
+    else {
+        EOP = (currentChar == MARK);
     }
 }

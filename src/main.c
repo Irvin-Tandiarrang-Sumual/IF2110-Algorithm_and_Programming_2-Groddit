@@ -272,14 +272,8 @@ int main() {
 
         if (input.type == PERINTAH_REGISTER) {
             printf("do REGISTER\n");
-            int hasilint = parseInteger(&input);
-            char hasilstring[NMax];
-            parseString(&input, hasilstring);
-            printf("%d\n", hasilint);
-            printf("%s", hasilstring);
         }
         else if (input.type == PERINTAH_LOGIN) {
-            printf("%d", input.type);
             printf("do LOGIN\n");
         }
         else if (input.type == PERINTAH_LOGOUT) {
@@ -349,106 +343,6 @@ int main() {
         }
         else if (input.type == PERINTAH_LOAD) {
             printf("do LOAD\n");
-            if (LOAD("")) {
-                printf("LOAD SUCCESS\n");
-
-                printf("\n=== USERS (len = %d) ===\n", length(listUser));
-                Node *curUser = listUser;
-                int i = 1;
-                while (curUser != NULL) {
-                    User *u = USER(curUser);
-                    printf("#%d: id=%s, username=%s, password=%s, karma=%d, created_at=%s\n",
-                        i,
-                        u->user_id.buffer,
-                        u->username.buffer,
-                        u->password.buffer,
-                        u->karma,
-                        u->created_at.buffer);
-                    curUser = curUser->next;
-                    i++;
-                }
-
-                printf("\n=== SUBGRODDIT (len = %d) ===\n", length(listSubgroddit));
-                Node *curSub = listSubgroddit;
-                i = 1;
-                while (curSub != NULL) {
-                    Subgroddit *sg = SUBGRODDI(curSub);
-                    printf("#%d: id=%s, name=%s\n",
-                        i,
-                        sg->subgroddit_id.buffer,
-                        sg->name.buffer);
-                    curSub = curSub->next;
-                    i++;
-                }
-
-                printf("\n=== POSTS (len = %d) ===\n", length(listPost));
-                Node *curPost = listPost;
-                i = 1;
-                while (curPost != NULL) {
-                    Post *p = POST(curPost);
-                    printf("#%d: id=%s, subgroddit=%s, author=%s, title=%s, content=%s, created_at=%s, up=%d, down=%d\n",
-                        i,
-                        p->post_id.buffer,
-                        p->subgroddit_id.buffer,
-                        p->author_id.buffer,
-                        p->title.buffer,
-                        p->content.buffer,
-                        p->created_at.buffer,
-                        p->upvotes,
-                        p->downvotes);
-                    curPost = curPost->next;
-                    i++;
-                }
-
-                printf("\n=== COMMENTS (len = %d) ===\n", length(listComment));
-                Node *curCom = listComment;
-                i = 1;
-                while (curCom != NULL) {
-                    Comment *c = COMMENT(curCom);
-                    printf("#%d: id=%d, post_id=%s, author_id=%s, parent=%d, content=%s, up=%d, down=%d\n",
-                        i,
-                        c->comment_id,
-                        c->post_id.buffer,
-                        c->author_id.buffer,
-                        c->parent_comment_id,
-                        c->content.buffer,
-                        c->upvotes,
-                        c->downvotes);
-                    curCom = curCom->next;
-                    i++;
-                }
-
-                printf("\n=== SOCIAL (len = %d) ===\n", length(listSocial));
-                Node *curSoc = listSocial;
-                i = 1;
-                while (curSoc != NULL) {
-                    Social *s = SOCIAL(curSoc);
-                    printf("#%d: follower=%s, following=%s\n",
-                        i,
-                        s->follower_id.buffer,
-                        s->following_id.buffer);
-                    curSoc = curSoc->next;
-                    i++;
-                }
-
-                printf("\n=== VOTING (len = %d) ===\n", length(listVoting));
-                Node *curVote = listVoting;
-                i = 1;
-                while (curVote != NULL) {
-                    Voting *v = VOTING(curVote);
-                    printf("#%d: user=%s, target_type=%s, target_id=%s, vote_type=%s\n",
-                        i,
-                        v->user_id.buffer,
-                        (v->target_type == POST ? "POST" : "COMMENT"),
-                        v->target_id.buffer,
-                        (v->vote_type == UPVOTE ? "UPVOTE" : "DOWNVOTE"));
-                    curVote = curVote->next;
-                    i++;
-                }
-
-            } else {
-                printf("LOAD FAILED\n");
-            }
         }
         else if (input.type == PERINTAH_SHOW_FEED) {
             printf("do SHOW_FEED\n");
