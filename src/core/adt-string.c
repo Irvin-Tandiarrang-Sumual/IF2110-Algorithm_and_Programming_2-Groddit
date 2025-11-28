@@ -1,11 +1,6 @@
-#include "../adt/string.h"
+#include "../adt/adt-string.h"
 
-typedef struct String {
-    char buffer[MAX_SIZE];
-    int length;
-} String;
-
-void copy(String* result, const char* str) {
+void copy(Data_string* result, const char* str) {
     int i = 0;
     
     while (str[i] != '\0' && i < MAX_SIZE - 1) {
@@ -18,7 +13,7 @@ void copy(String* result, const char* str) {
     result->length = i;
 }
 
-int strcmp(char* a,char* b){
+int string_strcmp(char* a,char* b){
     while( *a != '\0' && *b != '\0' ){
         if( a < b ) return -1;
         if( a > b ) return 1;

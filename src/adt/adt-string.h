@@ -1,16 +1,16 @@
 
-#ifndef STRING_H
-#define STRING_H
+#ifndef ADT_STRING_H
+#define ADT_STRING_H
 #define MAX_SIZE 256 // adjust later
-#include "include-all.h"
-typedef struct String {
+
+typedef struct Data_string {
     char buffer[MAX_SIZE];
     int length;
-} String;
+} Data_string;
 
-void  copy(String* result, const char* str);
+void  copy(Data_string* result, const char* str);
 
-int strcmp(char* a,char* b);
+int string_strcmp(char* a,char* b);
 // {
 //     while( *a != '\0' && *b != '\0' ){
 //         if( a < b ) return -1;

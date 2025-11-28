@@ -8,13 +8,13 @@
 #include <sys/stat.h>
 
 #include "boolean.h"
+#include "adt-string.h"
 #include "mesinkarakter.h"
 #include "mesinkata.h"
 #include "adt-sederhana.h"
 #include "graph.h"
 #include "linked-list.h"
 
-#include "string.h"
 #include "parser-karakter.h"
 #include "parser-kata.h"
 

@@ -46,10 +46,10 @@ User createUser(const char* user_id, const char* username, const char* password,
     User temp;
     copy(&temp.user_id, user_id);
     copy(&temp.username, username);
-    copy(&password, password);
+    copy(&temp.password, password);
     temp.karma = karma;
     if (created_at != NULL) {
-        copy(&created_at, created_at);
+        copy(&temp.created_at, created_at);
     } else {
 
     }
