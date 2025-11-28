@@ -7,6 +7,9 @@
 
 // extern List listComment, listSocial, listSubgroddit, listVoting,
 //             listVoting, listPost, listUser;
+#include "adt-sederhana.h"
+#include "boolean.h"
+#include <stdio.h>
 
 #define COMMENT(node)  ((Comment*)((node)->info))
 #define SOCIAL(node)   ((Social*)((node)->info))
@@ -33,96 +36,26 @@ extern List listComment, listSocial, listSubgroddit, listVoting,
 
 // Membuat node baru dengan data dari parameter
 Node* create_node(void* data);
-// {
-//     Node* node = (Node*) malloc(sizeof(Node));
-//     node->info = data;
-//     node->next = NULL;
-//     return node;
-// }
 
 // Mengembalikan elemen terakhir pada list
 Node* back(List list);
-// {
-//     // Empty list case
-//     if( list == NULL ){
-//         return NULL;
-//     }
-
-//     Node* temp = list;
-//     while( temp->next != NULL ){
-//         temp = temp->next;
-//     }
-//     return temp;
-// }
 
 // Menambahkan elemen baru pada akhir list
 void push_back(List* list,void* data);
-// {
-//     if (*list == NULL) {
-//         *list = create_node(data);
-//         return;
-//     }
-
-//     Node* temp = back(*list);
-//     temp->next = create_node(data);
-// }
 
 // Menghapus suatu key pada linked list
 void list_delete(List *L, void *key);
-// {
-//     Address curr = *L;
-//     Address prev = NULL;
-
-//     while (curr != NULL) {
-//         if (curr->info == key) {
-
-//             if (prev == NULL)
-//                 *L = curr->next;
-//             else
-//                 prev->next = curr->next;
-
-//             // free(curr->info); Might cause memory leak
-//             free(curr);
-//             return;
-//         }
-
-//         prev = curr;
-//         curr = curr->next;
-//     }
-// }
 
 boolean empty(List l);
-// {
-//     if( l == NULL ) return true;
-//     return false;
-// }
-
-// boolean empty(List l){
-//     return (l == NULL);
-// }
 
 void pop_front(List* list);
-// {
-//     if (*list == NULL) {
-//         return;
-//     }
-
-//     Address temp = *list;
-    
-//     *list = (*list)->next;
-//     free(temp);
-// }
 
 int length(List list);
-// {
-//     int count = 0;
-//     Address temp = list;
 
-//     while (temp != NULL) {
-//         count++;
-//         temp = temp->next; 
-//     }
+void pop_back(List* list);
 
-//     return count;
-// }
+void* pop_back_get_info(List* list) ;
+
+void list_print(List list);
+
 #endif
