@@ -2,6 +2,15 @@
 #ifndef STRING_H
 #define STRING_H
 
+#define MAX_SIZE 256 // adjust later
+
+typedef struct String {
+    char buffer[MAX_SIZE];
+    int length;
+} String;
+
+void  copy(String* result, String* str);
+
 int strcmp(char* a,char* b);
 // {
 //     while( *a != '\0' && *b != '\0' ){

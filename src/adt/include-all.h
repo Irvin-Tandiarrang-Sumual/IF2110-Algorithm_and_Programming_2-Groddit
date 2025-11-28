@@ -14,6 +14,7 @@
 #include "graph.h"
 #include "linked-list.h"
 
+#include "string.h"
 #include "parser-karakter.h"
 #include "parser-kata.h"
 
