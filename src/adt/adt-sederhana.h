@@ -8,28 +8,28 @@ typedef struct Comment{
     // 1-index
     int comment_id;
     // post_id : P001
-    char* post_id;
+    String post_id;
     // author_id : USER001
-    char* author_id;
+    String author_id;
     // parent_comment_id : -1 = root, x = parent's comment_id
     int parent_comment_id;
-    char* content;
+    String content;
     int upvotes;
     int downvotes;
 } Comment;
 
 typedef struct Social{
     // follower_id : USER001
-    char* follower_id;
+    String follower_id;
     // following_id : USER002
-    char* following_id;
+    String following_id;
 } Social;
 
 typedef struct Subgroddit{
     // subgroddit_id : S001
-    char* subgroddit_id;
+    String subgroddit_id;
     // start with r/
-    char* name;
+    String name;
 } Subgroddit;
 
 
@@ -47,36 +47,36 @@ typedef enum {
 
 typedef struct Voting{
     // user_id : USER001
-    char* user_id;
+    String user_id;
     // target_type : POST atau COMMENT
     TargetType target_type;
     // target_id : P001
-    char* target_id ;
+    String target_id ;
     // vote_type : UPVOTE atau DOWNVOTE
     VoteType vote_type;
 } Voting;
 
 typedef struct Post{
     // post_id : P001
-    char* post_id;
+    String post_id;
     // subgroddit_id : S001
-    char* subgroddit_id;
+    String subgroddit_id;
     // author_id : USER001
-    char* author_id;
-    char* title;
-    char* content;
-    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    String author_id;
+    String title;
+    String content;
+    String created_at; // format :  "YYYY-MM-DD HH:MM:SS"
     int upvotes;
     int downvotes;
 } Post;
 
 typedef struct User{
     // user_id : P001;
-    char* user_id;
-    char* username;
-    char* password;
+    String user_id;
+    String username;
+    String password;
     int karma;
-    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    String created_at; // format :  "YYYY-MM-DD HH:MM:SS"
 } User;
 
 #endif
