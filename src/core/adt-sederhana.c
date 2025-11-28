@@ -1,8 +1,8 @@
 #include "adt/include-all.h"
 
 /*Comment Constructor*/
-Comment createComment(int comment_id, Word post_id, Word author_id, 
-                        int parent_comment_id, Word content, int upvotes, 
+Comment createComment(int comment_id, char* post_id, char* author_id, 
+                        int parent_comment_id, char* content, int upvotes, 
                         int downvotes) {
     Comment temp;
     temp.comment_id = comment_id;
@@ -19,7 +19,7 @@ Comment createComment(int comment_id, Word post_id, Word author_id,
 /*Comment Setter*/
 
 /*Social Constructor*/
-Social createSocial(Word follower_id, Word following_id) {
+Social createSocial(char* follower_id, char* following_id) {
     Social temp;
     temp.follower_id = follower_id;
     temp.following_id = following_id;
@@ -30,7 +30,7 @@ Social createSocial(Word follower_id, Word following_id) {
 /*Social Setter*/
 
 /*Subgroddit Constructor*/
-Subgroddit createSubgroddit(Word subgroddit_id, Word name) {
+Subgroddit createSubgroddit(char* subgroddit_id, char* name) {
     Subgroddit temp;
     temp.subgroddit_id = subgroddit_id;
     temp.name = name;
@@ -41,8 +41,8 @@ Subgroddit createSubgroddit(Word subgroddit_id, Word name) {
 /*Subgroddit Setter*/
 
 /*User Constructor*/
-User createUser(Word user_id, Word username, Word password, int karma, 
-                Word created_at) {
+User createUser(char* user_id, char* username, char* password, int karma, 
+                char* created_at) {
     User temp;
     temp.user_id = user_id;
     temp.username = username;
@@ -53,8 +53,8 @@ User createUser(Word user_id, Word username, Word password, int karma,
 }
 
 /*Post Constructor*/
-Post createPost(Word post_id, Word subgroddit_id, Word author_id,
-                Word title, Word content, Word created_at,
+Post createPost(char* post_id, char* subgroddit_id, char* author_id,
+                char* title, char* content, char* created_at,
                 int upvotes, int downvotes) {
     Post temp;
     temp.post_id = post_id;
@@ -69,8 +69,8 @@ Post createPost(Word post_id, Word subgroddit_id, Word author_id,
 }
 
 /*Voting Constructor*/
-Voting createVoting(Word user_id, TargetType target_type, 
-                    Word target_id, VoteType vote_type) {
+Voting createVoting(char* user_id, TargetType target_type, 
+                    char* target_id, VoteType vote_type) {
     Voting temp;
     temp.user_id = user_id;
     temp.target_type = target_type;
