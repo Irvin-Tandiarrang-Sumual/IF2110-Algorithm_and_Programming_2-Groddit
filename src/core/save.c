@@ -177,18 +177,117 @@ boolean saveUser(char* filename) {
     return true;
 }
 
-boolean SAVE(char* foldername) {
-    // char* path = "config/" + foldername; // tunggu mesin kata
-    (void)foldername;
-    char* path = "config/data_config";
+
+
+boolean SAVE() {
+    char namaFolder[256];
+    char folderPath[512];
+
+    char pathComment[600];
+    char pathSocial[600];
+    char pathSubgroddit[600];
+    char pathVoting[600];
+    char pathPost[600];
+    char pathUser[600];
+
+    printf("Masukkan nama folder penyimpanan : ");
+
+    STARTWORD();
+
+    if (EndWord) {
+        printf("Input folder tidak valid.\n");
+        return false;
+    }
+
+    char temp[256];
+    temp[0] = '\0';
+
+    boolean first = true;
+
+    while (!EndWord) {
+        char kata[256];
+
+        if (first) {
+            WordToString(currentWord, kata);
+            string_concat(temp, sizeof(temp), kata);
+            first = false;
+        }
+        else {
+            WordToString(currentWord, kata);
+            string_concat(temp, sizeof(temp), " ");
+            string_concat(temp, sizeof(temp), kata);
+        }
+
+        
+        ADVWORD();
+    }
+
+    string_copyStringToString(namaFolder, sizeof(namaFolder), temp);
+
+    folderPath[0] = '\0';
+    string_concat(folderPath, sizeof(folderPath), "config/");
+    string_concat(folderPath, sizeof(folderPath), namaFolder);
+
+    struct stat st;
+    if (stat(folderPath, &st) == -1) {
+        printf("\nBelum terdapat %s. Akan dilakukan pembuatan %s terlebih dahulu.\n\n", namaFolder, namaFolder);
+        printf("Mohon tunggu...\n");
+        printf("1...\n");
+        printf("2...\n");
+        printf("3...\n\n");
+
+        if (mkdir(folderPath, 0755) != 0) {
+            printf("Gagal membuat folder %s.\n", namaFolder);
+            return false;
+        }
+
+        printf("Folder %s sudah berhasil dibuat.\n\n", namaFolder);
+    }
+
+    printf("Anda akan melakukan penyimpanan di %s.\n\n", namaFolder);
+    printf("Mohon tunggu...\n");
+    printf("1...\n");
+    printf("2...\n");
+    printf("3...\n\n");
+
+    pathComment[0] = '\0';
+    string_concat(pathComment, sizeof(pathComment), folderPath);
+    string_concat(pathComment, sizeof(pathComment), "/comment.csv");
+
+    pathSocial[0] = '\0';
+    string_concat(pathSocial, sizeof(pathSocial), folderPath);
+    string_concat(pathSocial, sizeof(pathSocial), "/social.csv");
+
+    pathSubgroddit[0] = '\0';
+    string_concat(pathSubgroddit, sizeof(pathSubgroddit), folderPath);
+    string_concat(pathSubgroddit, sizeof(pathSubgroddit), "/subgroddit.csv");
+
+    pathVoting[0] = '\0';
+    string_concat(pathVoting, sizeof(pathVoting), folderPath);
+    string_concat(pathVoting, sizeof(pathVoting), "/voting.csv");
+
+    pathPost[0] = '\0';
+    string_concat(pathPost, sizeof(pathPost), folderPath);
+    string_concat(pathPost, sizeof(pathPost), "/post.csv");
+
+    pathUser[0] = '\0';
+    string_concat(pathUser, sizeof(pathUser), folderPath);
+    string_concat(pathUser, sizeof(pathUser), "/user.csv");
 
     boolean success =
-        saveComment("config/data_config/comment.csv") &&
-        saveSocial("config/data_config/social.csv") &&
-        saveSubgroddit("config/data_config/subgroddit.csv") &&
-        saveVoting("config/data_config/voting.csv") &&
-        savePost("config/data_config/post.csv") &&
-        saveUser("config/data_config/user.csv");
+        saveComment(pathComment) &&
+        saveSocial(pathSocial) &&
+        saveSubgroddit(pathSubgroddit) &&
+        saveVoting(pathVoting) &&
+        savePost(pathPost) &&
+        saveUser(pathUser);
+
+    if (success) {
+        printf("Penyimpanan telah berhasil dilakukan!\n");
+    } 
+    else {
+        printf("Penyimpanan gagal dilakukan!\n");
+    }
 
     return success;
 }

@@ -338,8 +338,7 @@ int main() {
             printf("do FOLLOWING\n");
         }
         else if (input.type == PERINTAH_SAVE) {
-            printf("do SAVE\n");
-            SAVE("");
+            SAVE();
         }
         else if (input.type == PERINTAH_LOAD) {
             printf("do LOAD\n");

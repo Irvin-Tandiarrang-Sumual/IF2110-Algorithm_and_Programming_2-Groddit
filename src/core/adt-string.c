@@ -22,3 +22,28 @@ int string_strcmp(char* a,char* b){
     else if( *a == '\0' ) return -1;
     else return 1;
 }
+
+// maxlength termasuk \0, jadi hitungnya len + 1
+void string_copyStringToString(char *hasil, int maxLength, const char *sumber) {
+    int i = 0;
+    while (i < maxLength - 1 && sumber[i] != '\0') {
+        hasil[i] = sumber[i];
+        i++;
+    }
+    hasil[i] = '\0';
+}
+
+void string_concat(char *hasil, int maxLength, const char *sumber) {
+    int i = 0;
+    while (i < maxLength - 1 && hasil[i] != '\0') {
+        i++;
+    }
+
+    int j = 0;
+    while (i < maxLength - 1 && sumber[j] != '\0') {
+        hasil[i] = sumber[j];
+        i++;
+        j++;
+    }
+    hasil[i] = '\0';
+}

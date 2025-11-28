@@ -20,5 +20,8 @@ int string_strcmp(char* a,char* b);
 //     else if( *a == '\0' ) return -1;
 //     else return 1;
 // }
+void string_copyStringToString(char *hasil, int maxLength, const char *sumber);
+
+void string_concat(char *hasil, int maxLength, const char *sumber);
 
 #endif
