@@ -8,28 +8,28 @@ typedef struct Comment{
     // 1-index
     int comment_id;
     // post_id : P001
-    Word post_id;
+    char* post_id;
     // author_id : USER001
-    Word author_id;
+    char* author_id;
     // parent_comment_id : -1 = root, x = parent's comment_id
     int parent_comment_id;
-    Word content;
+    char* content;
     int upvotes;
     int downvotes;
 } Comment;
 
 typedef struct Social{
     // follower_id : USER001
-    Word follower_id;
+    char* follower_id;
     // following_id : USER002
-    Word following_id;
+    char* following_id;
 } Social;
 
 typedef struct Subgroddit{
     // subgroddit_id : S001
-    Word subgroddit_id;
+    char* subgroddit_id;
     // start with r/
-    Word name;
+    char* name;
 } Subgroddit;
 
 
@@ -47,36 +47,36 @@ typedef enum {
 
 typedef struct Voting{
     // user_id : USER001
-    Word user_id;
+    char* user_id;
     // target_type : POST atau COMMENT
     TargetType target_type;
     // target_id : P001
-    Word target_id ;
+    char* target_id ;
     // vote_type : UPVOTE atau DOWNVOTE
     VoteType vote_type;
 } Voting;
 
 typedef struct Post{
     // post_id : P001
-    Word post_id;
+    char* post_id;
     // subgroddit_id : S001
-    Word subgroddit_id;
+    char* subgroddit_id;
     // author_id : USER001
-    Word author_id;
-    Word title;
-    Word content;
-    Word created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    char* author_id;
+    char* title;
+    char* content;
+    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
     int upvotes;
     int downvotes;
 } Post;
 
 typedef struct User{
     // user_id : P001;
-    Word user_id;
-    Word username;
-    Word password;
+    char* user_id;
+    char* username;
+    char* password;
     int karma;
-    Word created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    char* created_at; // format :  "YYYY-MM-DD HH:MM:SS"
 } User;
 
 #endif
