@@ -1,9 +1,11 @@
+#include <stdio.h>
+#include <sys/stat.h>
 #include "../adt/include-all.h"
 
 boolean saveComment(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -12,13 +14,13 @@ boolean saveComment(char* filename) {
     Node* temp = listComment;
     while (temp != NULL) {
         Comment *com = COMMENT(temp);
-        fprintf(f, 
+        fprintf(f,
             "%d,%s,%s,%d,\"%s\",%d,%d\n",
             com->comment_id,
-            com->post_id,
-            com->author_id,
+            com->post_id.buffer,
+            com->author_id.buffer,
             com->parent_comment_id,
-            com->content,
+            com->content.buffer,
             com->upvotes,
             com->downvotes
         );
@@ -31,7 +33,7 @@ boolean saveComment(char* filename) {
 boolean saveSocial(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -40,10 +42,10 @@ boolean saveSocial(char* filename) {
     Node* temp = listSocial;
     while (temp != NULL) {
         Social *soc = SOCIAL(temp);
-        fprintf(f, 
+        fprintf(f,
             "%s,%s\n",
-            soc->follower_id,
-            soc->following_id
+            soc->follower_id.buffer,
+            soc->following_id.buffer
         );
         temp = temp->next;
     }
@@ -52,11 +54,10 @@ boolean saveSocial(char* filename) {
     return true;
 }
 
-
 boolean saveSubgroddit(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -65,10 +66,10 @@ boolean saveSubgroddit(char* filename) {
     Node* temp = listSubgroddit;
     while (temp != NULL) {
         Subgroddit *sub = SUBGRODDI(temp);
-        fprintf(f, 
-            "%s,%s\n", 
-            sub->subgroddit_id,
-            sub->name
+        fprintf(f,
+            "%s,\"%s\"\n",
+            sub->subgroddit_id.buffer,
+            sub->name.buffer
         );
         temp = temp->next;
     }
@@ -80,7 +81,7 @@ boolean saveSubgroddit(char* filename) {
 boolean saveVoting(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -90,29 +91,26 @@ boolean saveVoting(char* filename) {
     while (temp != NULL) {
         Voting *v = VOTING(temp);
 
-
         char* target_string;
         char* vote_string;
 
         if (v->target_type == POST) {
             target_string = "POST";
-        }
-        else {
+        } else {
             target_string = "COMMENT";
         }
 
         if (v->vote_type == UPVOTE) {
             vote_string = "UPVOTE";
-        }
-        else {
+        } else {
             vote_string = "DOWNVOTE";
         }
 
-        fprintf(f, 
-            "%s,%s,%s,%s\n", 
-            v->user_id,
+        fprintf(f,
+            "%s,%s,%s,%s\n",
+            v->user_id.buffer,
             target_string,
-            v->target_id,
+            v->target_id.buffer,
             vote_string
         );
         temp = temp->next;
@@ -125,7 +123,7 @@ boolean saveVoting(char* filename) {
 boolean savePost(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -134,14 +132,14 @@ boolean savePost(char* filename) {
     Node* temp = listPost;
     while (temp != NULL) {
         Post *p = POST(temp);
-        fprintf(f, 
-            "%s,%s,%s,\"%s\",\"%s\",%s,%d,%d\n", 
-            p->post_id,
-            p->subgroddit_id,
-            p->author_id,
-            p->title,
-            p->content,
-            p->created_at,
+        fprintf(f,
+            "%s,%s,%s,\"%s\",\"%s\",\"%s\",%d,%d\n",
+            p->post_id.buffer,
+            p->subgroddit_id.buffer,
+            p->author_id.buffer,
+            p->title.buffer,
+            p->content.buffer,
+            p->created_at.buffer,
             p->upvotes,
             p->downvotes
         );
@@ -155,7 +153,7 @@ boolean savePost(char* filename) {
 boolean saveUser(char* filename) {
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("ERROR : FAILED TO OPEN %s", filename);
+        printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
@@ -164,13 +162,13 @@ boolean saveUser(char* filename) {
     Node* temp = listUser;
     while (temp != NULL) {
         User *u = USER(temp);
-        fprintf(f, 
-            "%s,%s,%s,%d,%s\n", 
-            u->user_id,
-            u->username,
-            u->password,
+        fprintf(f,
+            "%s,\"%s\",\"%s\",%d,\"%s\"\n",
+            u->user_id.buffer,
+            u->username.buffer,
+            u->password.buffer,
             u->karma,
-            u->created_at
+            u->created_at.buffer
         );
         temp = temp->next;
     }
@@ -181,10 +179,16 @@ boolean saveUser(char* filename) {
 
 boolean SAVE(char* foldername) {
     // char* path = "config/" + foldername; // tunggu mesin kata
+    (void)foldername;
     char* path = "config/data_config";
-    if (mkdir(path, 0755) == -1) {
-        printf("already exist or error");
-    }
-    boolean success = saveComment("config/data_config/comment.csv") && saveSocial("config/data_config/social.csv") && saveSubgroddit("config/data_config/subgroddit.csv") && saveVoting("config/data_config/voting.csv") && savePost("config/data_config/post.csv") && saveUser("config/data_config/user.csv");
-    return true;
+
+    boolean success =
+        saveComment("config/data_config/comment.csv") &&
+        saveSocial("config/data_config/social.csv") &&
+        saveSubgroddit("config/data_config/subgroddit.csv") &&
+        saveVoting("config/data_config/voting.csv") &&
+        savePost("config/data_config/post.csv") &&
+        saveUser("config/data_config/user.csv");
+
+    return success;
 }

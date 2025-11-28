@@ -1,35 +1,279 @@
 #include "../adt/include-all.h"
 
+static void kataParseToCString(KataParse kata, char *hasil, int maxLength) {
+    int n;
 
+    if (kata.length < maxLength - 1) {
+        n = kata.length;
+    }
+    else {
+        n = maxLength - 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        hasil[i] = kata.buffer[i];
+    }
+    hasil[n] = '\0';
+}
+
+static void dataStringFromKataParse(Data_string *string, KataParse kata) {
+    char temp[N_MAX];
+    kataParseToCString(kata, temp, N_MAX);
+    copy(string, temp);
+}
+
+static TargetType parseTargetType(KataParse kata) {
+    char temp[N_MAX];
+    kataParseToCString(kata, temp, N_MAX);
+    if (string_strcmp(temp, "POST") == 0) {
+        return POST;
+    }
+    return COMMENT;
+}
+
+static VoteType parseVoteType(KataParse kata) {
+    char temp[N_MAX];
+    kataParseToCString(kata, temp, N_MAX);
+    if (string_strcmp(temp, "UPVOTE") == 0) {
+        return UPVOTE;
+    }
+    return DOWNVOTE;
+}
+
+static void skipHeader(int jumlahKolom) {
+    for (int i = 0; i < jumlahKolom && !endKataParse; i++) {
+        ADVKATAPARSE();
+    }
+}
 
 boolean loadComment(char* filename) {
     STARTKATAPARSE(filename);
-    for (int i = 0 ; i < 7 ; i++) {
-        ADVKATAPARSE();
+    if (endKataParse) {
+        return false;
     }
 
-    while (endKataParse == false) {
-        Comment *c = malloc(sizeof(Comment));
-        c->comment_id = kataToIntParse(currentKataParse);
-        ADVKATAPARSE();
-        copyWordParse(&c->post_id, currentKataParse);
-        ADVKATAPARSE();
-        copyWordParse(&c->author_id, currentKataParse);
-        ADVKATAPARSE();
-        c->parent_comment_id = kataToIntParse(currentKataParse);
-        ADVKATAPARSE();
-        copyWordParse(&c->content, currentKataParse);
-        ADVKATAPARSE();
-        c->upvotes = kataToIntParse(currentKataParse);
-        ADVKATAPARSE();
-        c->downvotes = kataToIntParse(currentKataParse);
-        ADVKATAPARSE();
+    skipHeader(7);
+    if (endKataParse) {
+        return true;
     }
-    
+
+    while (!endKataParse) {
+        Comment temp;
+
+        temp.comment_id = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.post_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.author_id, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.parent_comment_id = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.content, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.upvotes = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        temp.downvotes = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        Comment *hasil = (Comment*) malloc(sizeof(Comment));
+        *hasil = temp;
+        push_back(&listComment, hasil);
+    }
+
     return true;
 }
-boolean loadSocial(char* filename);
-boolean loadSubgroddit(char* filename);
-boolean loadVoting(char* filename);
-boolean loadPost(char* filename);
-boolean loadUser(char* filename);
+
+boolean loadSocial(char* filename) {
+    STARTKATAPARSE(filename);
+    if (endKataParse) {
+        return false;
+    }
+
+    skipHeader(2);
+    if (endKataParse) {
+        return true;
+    }
+
+    while (!endKataParse) {
+        Social temp;
+
+        dataStringFromKataParse(&temp.follower_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.following_id, currentKataParse);
+        ADVKATAPARSE();
+
+        Social *hasil = (Social*) malloc(sizeof(Social));
+        *hasil = temp;
+        push_back(&listSocial, hasil);
+    }
+
+    return true;
+}
+
+boolean loadSubgroddit(char* filename) {
+    STARTKATAPARSE(filename);
+    if (endKataParse) {
+        return false;
+    }
+
+    skipHeader(2);
+    if (endKataParse) {
+        return true;
+    }
+
+    while (!endKataParse) {
+        Subgroddit temp;
+
+        dataStringFromKataParse(&temp.subgroddit_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.name, currentKataParse);
+        ADVKATAPARSE();
+
+        Subgroddit *hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
+        *hasil = temp;
+        push_back(&listSubgroddit, hasil);
+    }
+
+    return true;
+}
+
+boolean loadVoting(char* filename) {
+    STARTKATAPARSE(filename);
+    if (endKataParse) {
+        return false;
+    }
+
+    skipHeader(4);
+    if (endKataParse) {
+        return true;
+    }
+
+    while (!endKataParse) {
+        Voting temp;
+
+        dataStringFromKataParse(&temp.user_id, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.target_type = parseTargetType(currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.target_id, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.vote_type = parseVoteType(currentKataParse);
+        ADVKATAPARSE();
+
+        Voting *hasil = (Voting*) malloc(sizeof(Voting));
+        *hasil = temp;
+        push_back(&listVoting, hasil);
+    }
+
+    return true;
+}
+
+boolean loadPost(char* filename) {
+    STARTKATAPARSE(filename);
+    if (endKataParse) {
+        return false;
+    }
+
+    skipHeader(8);
+    if (endKataParse) {
+        return true;
+    }
+
+    while (!endKataParse) {
+        Post temp;
+
+        dataStringFromKataParse(&temp.post_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.subgroddit_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.author_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.title, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.content, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.created_at, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.upvotes = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        temp.downvotes = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        Post *hasil = (Post*) malloc(sizeof(Post));
+        *hasil = temp;
+        push_back(&listPost, hasil);
+    }
+
+    return true;
+}
+
+boolean loadUser(char* filename) {
+    STARTKATAPARSE(filename);
+    if (endKataParse) {
+        return false;
+    }
+
+    skipHeader(5);
+    if (endKataParse) {
+        return true;
+    }
+
+    while (!endKataParse) {
+        User temp;
+
+        dataStringFromKataParse(&temp.user_id, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.username, currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.password, currentKataParse);
+        ADVKATAPARSE();
+
+        temp.karma = kataToIntParse(currentKataParse);
+        ADVKATAPARSE();
+
+        dataStringFromKataParse(&temp.created_at, currentKataParse);
+        ADVKATAPARSE();
+
+        User *hasil = (User*) malloc(sizeof(User));
+        *hasil = temp;
+        push_back(&listUser, hasil);
+    }
+
+    return true;
+}
+
+boolean LOAD(char* foldername) {
+    (void)foldername;
+
+    boolean success =
+        loadComment("config/data_config/comment.csv") &&
+        loadSocial("config/data_config/social.csv") &&
+        loadSubgroddit("config/data_config/subgroddit.csv") &&
+        loadVoting("config/data_config/voting.csv") &&
+        loadPost("config/data_config/post.csv") &&
+        loadUser("config/data_config/user.csv");
+
+    return success;
+}
+
+

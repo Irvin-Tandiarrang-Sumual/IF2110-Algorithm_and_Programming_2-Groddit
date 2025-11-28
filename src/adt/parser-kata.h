@@ -3,7 +3,7 @@
 
 #include "include-all.h"
 #define N_MAX 255
-#define BLANK ' '
+#define BLANKPARSE ','
 typedef struct {
     char buffer[N_MAX];
     int length;
@@ -15,7 +15,7 @@ extern KataParse currentKataParse;
 void IGNOREBLANKPARSE();
 /* Mengabaikan satu atau beberapa BLANK I.S.: cc sembarang
  F.S.: cc ≠ BLANK atau cc = MARK */
-void STARTKATAPARSE();
+void STARTKATAPARSE(char* filename);
 /* I.S.: cc sembarang F.S.: endKata = true, dan cc = MARK;
  atau endKata = false,
  currentKata adalah kata yang sudah diakuisisi,

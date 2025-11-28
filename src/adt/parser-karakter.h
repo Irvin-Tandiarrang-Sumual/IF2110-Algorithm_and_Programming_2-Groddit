@@ -2,7 +2,7 @@
 #define PARSER_KARAKTER_H
 
 #include "include-all.h"
-#define MARKPARSE ','
+#define MARKPARSE '\0'
 /* State Mesin */
 extern char ccParse;
 extern boolean eopParse;
