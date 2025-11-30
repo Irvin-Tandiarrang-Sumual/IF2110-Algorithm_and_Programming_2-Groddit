@@ -120,3 +120,326 @@ void handle_quit(){
     puts("Anda telah keluar dari program Groddit.\n");
     exit(0);
 }
+
+void handle_profile(){
+    // Get input name
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command PROFILE memerlukan input username!");
+        puts("PROFILE [USERNAME]");
+        return;
+    }
+    Word name = currentWord;
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror : command Profile hanya menerima 1 parameter!");
+        puts("PROFILE [USERNAME]");
+        return;   
+    }
+
+    // Find user name in list
+    List l = listUser;
+    while( l != NULL && strcmp(USER(l)->username, name.TabWord)  != 0){
+        l = l->next;
+    }
+    if( l == NULL ){
+        printf("Tidak ada pengguna dengan username %s. Harap periksa masukan Anda!", name.TabWord);
+        return;
+    }
+
+    // Display profile user
+    struct tm *temp = localtime(&USER(l)->created_at);
+    printf("USER PROFILE: %s\n", USER(l)->username);
+    printf("---------------------");
+    printf("ID: %s", USER(l)->user_id);
+    printf("Karma: %d", USER(l)->karma);
+    printf("Account Created: %04d/%02d/%02d %02d:%02d:%02d\n",
+       temp->tm_year + 1900, temp->tm_mon + 1, temp->tm_mday,
+       temp->tm_hour, temp->tm_min, temp->tm_sec);
+ 
+    if( curUser->following[USER(l)->uID] ){
+        puts("\nAnda mengikuti pengguna ini.\n");
+    }
+    else{
+        puts("\nAnda tidakmengikuti pengguna ini.\n");
+    }
+
+    // TODO : Post terbaru
+
+    puts("---------------------");
+}
+
+// =================================== VOTING ===================================
+void handle_upvote_post(){
+    if( loggedIn == true ){
+        printf("Anda tidak dapat melakukan registrasi karena");
+        printf("telah login sebagai %s\n", curUser->username);
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UPVOTE_POST hanya menerima 1 parameter!");
+        puts("UPVOTE_POST [POST_ID]");
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UPVOTE_POST hanya menerima 1 parameter!");
+        puts("UPVOTE_POST [POST_ID]");
+        return;
+    }
+
+    // Cek apakah post sudah ada
+    List temp = listPost;
+    while( temp != NULL ){
+        if( POST(temp)->post_id == pID) break;
+        temp = temp->next;
+    }
+
+    // Post tidak ditemukan
+    if( temp == NULL ){
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Post ditemukan dan post adalah milik user
+    if( POST(temp)->author_id == curUser->uID ){
+        puts("Anda tidak dapat memberikan vote pada post Anda sendiri!");
+        return;
+    }
+
+    // Cek apakah sudah melakukan voting
+    temp = listVoting;
+    while( temp != NULL ){
+        if( VOTING(temp)->target_id == pID && VOTING(temp)->user_id == curUser->uID && VOTING(temp)->target_type == POST ){
+            if( VOTING(temp)->vote_type == UPVOTE ){
+                printf("Anda sudah memberikan upvote pada post [P%03d]\n", VOTING(temp)->target_id);
+            }
+            else{
+                POST(temp)->downvotes -= 1;
+                POST(temp)->upvotes += 1;
+                VOTING(temp)->vote_type = DOWNVOTE;
+                printf("Vote Anda pada post [P%03d] berhasil diubah menjadi upvote.\n", VOTING(temp)->target_id);
+            }
+            return;
+        }
+        temp = temp->next;
+    }
+
+    // User belum ada melakukan VOTING pada post
+    POST(temp)->upvotes += 1;
+    Voting* newData = malloc(sizeof(Voting));
+    *newData = createVoting(curUser->uID, POST, pID, UPVOTE);
+    push_back(&listVoting,newData);
+}
+
+void handle_downvote_post(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command DOWNVOTE_POST hanya menerima 1 parameter!");
+        puts("DOWNVOTE_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command DOWNVOTE_POST hanya menerima 1 parameter!");
+        puts("DOWNVOTE_POST [POST_ID]");
+        return;
+    }
+
+    // Cek apakah post sudah ada
+    List temp = listPost;
+    while( temp != NULL ){
+        if( POST(temp)->post_id == pID) break;
+        temp = temp->next;
+    }
+
+    // Post tidak ditemukan
+    if( temp == NULL ){
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Post ditemukan dan post adalah milik user
+    if( POST(temp)->author_id == curUser->uID ){
+        puts("Anda tidak dapat memberikan vote pada post Anda sendiri!");
+        return;
+    }
+
+    // Cek apakah sudah melakukan voting
+    List temp2 = listVoting;
+    while( temp2 != NULL ){
+        // Cek voting user ini terhadap post ini
+        if( VOTING(temp2)->target_id == pID && VOTING(temp2)->user_id == curUser->uID && VOTING(temp2)->target_type == POST ){
+            
+            if( VOTING(temp2)->vote_type == DOWNVOTE ){
+                printf("Anda sudah memberikan downvote pada post [P%03d]\n", VOTING(temp2)->target_id);
+            }
+            else {
+                POST(temp)->downvotes += 1;
+                POST(temp)->upvotes -= 1;
+                VOTING(temp2)->vote_type = DOWNVOTE;
+                printf("Vote Anda pada post [P%03d] berhasil diubah menjadi downvote.\n", VOTING(temp2)->target_id);
+            }
+            return;
+        }
+        temp2 = temp2->next;
+    }
+
+    Voting* newData = malloc(sizeof(Voting));
+    *newData = createVoting(curUser->uID, POST, pID, DOWNVOTE);
+    push_back(&listVoting, newData);
+    POST(temp)->downvotes += 1;
+    printf("Berhasil memberikan downvote pada post [P%03d].\n", pID);
+}
+
+void handle_upvote_comment(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UPVOTE_COMMENT hanya menerima 1 parameter!");
+        puts("UPVOTE_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UPVOTE_COMMENT hanya menerima 1 parameter!");
+        puts("UPVOTE_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    // Cek apakah comment sudah ada
+    List temp = listComment;
+    while( temp != NULL ){
+        if( COMMENT(temp)->comment_id == cID) break;
+        temp = temp->next;
+    }
+
+    // Comment tidak ditemukan
+    if( temp == NULL ){
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // Comment ditemukan dan comment adalah milik user
+    if( COMMENT(temp)->author_id == curUser->uID ){
+        puts("Anda tidak dapat memberikan vote pada komentar Anda sendiri!");
+        return;
+    }
+
+    // Cek apakah sudah melakukan voting
+    List temp2 = listVoting;
+    while( temp2 != NULL ){
+        // Cek voting user ini terhadap comment ini
+        if( VOTING(temp2)->target_id == cID && VOTING(temp2)->user_id == curUser->uID && VOTING(temp2)->target_type == COMMENT ){
+            
+            if( VOTING(temp2)->vote_type == UPVOTE ){
+                printf("Anda sudah memberikan upvote pada comment [C%03d]\n", VOTING(temp2)->target_id);
+            }
+            else {
+                COMMENT(temp)->upvotes += 1;
+                COMMENT(temp)->downvotes -= 1;
+                VOTING(temp2)->vote_type = UPVOTE;
+                printf("Vote Anda pada comment [C%03d] berhasil diubah menjadi upvote.\n", VOTING(temp2)->target_id);
+            }
+            return;
+        }
+        temp2 = temp2->next;
+    }
+
+    Voting* newData = malloc(sizeof(Voting));
+    *newData = createVoting(curUser->uID, COMMENT, cID, UPVOTE);
+    push_back(&listVoting, newData);
+    COMMENT(temp)->upvotes += 1;
+    printf("Berhasil memberikan upvote pada comment [C%03d].\n", cID);
+}
+
+void handle_downvote_comment(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command DOWNVOTE_COMMENT hanya menerima 1 parameter!");
+        puts("DOWNVOTE_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command DOWNVOTE_COMMENT hanya menerima 1 parameter!");
+        puts("DOWNVOTE_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    // Cek apakah comment sudah ada
+    List temp = listComment;
+    while( temp != NULL ){
+        if( COMMENT(temp)->comment_id == cID) break;
+        temp = temp->next;
+    }
+
+    // Comment tidak ditemukan
+    if( temp == NULL ){
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // Comment ditemukan dan comment adalah milik user
+    if( COMMENT(temp)->author_id == curUser->uID ){
+        puts("Anda tidak dapat memberikan vote pada komentar Anda sendiri!");
+        return;
+    }
+
+    // Cek apakah sudah melakukan voting
+    List temp2 = listVoting;
+    while( temp2 != NULL ){
+        // Cek voting user ini terhadap comment ini
+        if( VOTING(temp2)->target_id == cID && VOTING(temp2)->user_id == curUser->uID && VOTING(temp2)->target_type == COMMENT ){
+            
+            if( VOTING(temp2)->vote_type == DOWNVOTE ){
+                printf("Anda sudah memberikan downvote pada comment [C%03d]\n", VOTING(temp2)->target_id);
+            }
+            else {
+                COMMENT(temp)->downvotes += 1;
+                COMMENT(temp)->upvotes -= 1;
+                VOTING(temp2)->vote_type = DOWNVOTE;
+                printf("Vote Anda pada comment [C%03d] berhasil diubah menjadi downvote.\n", VOTING(temp2)->target_id);
+            }
+            return;
+        }
+        temp2 = temp2->next;
+    }
+
+    Voting* newData = malloc(sizeof(Voting));
+    *newData = createVoting(curUser->uID, COMMENT, cID, DOWNVOTE);
+    push_back(&listVoting, newData);
+    COMMENT(temp)->downvotes += 1;
+    printf("Berhasil memberikan downvote pada comment [C%03d].\n", cID);
+}
