@@ -17,6 +17,8 @@
 
 typedef struct Node *Address;
 
+extern postItr, userItr, commentItr, subItr;
+
 typedef struct Node{
     void* info;
     Address next;
