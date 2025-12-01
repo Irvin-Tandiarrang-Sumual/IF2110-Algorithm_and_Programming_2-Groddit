@@ -15,9 +15,9 @@ typedef struct Comment{
     // 1-index
     int comment_id;
     // post_id nda sudah sudah login.: P001
-    char* post_id;
+    int post_id;
     // author_id : USER001
-    char* author_id;
+    int author_id;
     // parent_comment_id : -1 = root, x = parent's comment_id
     int parent_comment_id;
     char* content;
@@ -29,7 +29,7 @@ typedef struct Social{
     // follower_id : USER001
     int follower_id;
     // following_id : USER002
-    char* following_id;
+    int following_id;
 } Social;
 
 typedef struct Subgroddit{
