@@ -68,7 +68,7 @@ CommandInput takeCommmand() {
     cmd.data[0] = '\0';
     cmd.pos = 0;
 
-    STARTWORD();
+    STARTWORD(' ');
 
     if (IsWordEqual(currentWord, "REGISTER")) {
         cmd.type = PERINTAH_REGISTER;
@@ -167,7 +167,7 @@ CommandInput takeCommmand() {
     int i = 0;
     int pertama = 1;
 
-    ADVWORD();
+    ADVWORD(' ');
 
     while (!EndWord && i < 255) {
         if (!pertama && i < 255) {
@@ -180,7 +180,7 @@ CommandInput takeCommmand() {
             cmd.data[i++] = currentWord.TabWord[j];
         }
 
-        ADVWORD();
+        ADVWORD(' ');
     }
 
     cmd.data[i] = '\0';

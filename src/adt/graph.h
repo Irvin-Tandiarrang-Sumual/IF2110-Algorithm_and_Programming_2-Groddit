@@ -4,6 +4,28 @@
 #include <stdlib.h>
 #include "linked-list.h"
 
+#define ASCII_SIZE 256
+
+// ================================ Trie Data Structure ======================================
+
+typedef struct TrieNode{
+    struct TrieNode* adj[ASCII_SIZE];
+} TrieNode;
+
+typedef struct Trie {
+    TrieNode* root;
+} Trie;
+
+typedef enum{
+    NAME,
+    SUB,
+    POST,
+} TrieType;
+ 
+extern Trie trie[3];
+
+// ==============================================================================================
+
 void follow(User* user,User* other);
 
 void unfollow(User* user,User* other);
@@ -11,5 +33,23 @@ void unfollow(User* user,User* other);
 void display_followers(User* user);
 
 void display_following(User* user);
+
+void display_following(User* user);
+
+void recommendation(User* user);
+
+// ===================================== Trie Methods ==========================================
+
+void trie_insert(TrieNode* t, char* c);
+
+Trie* trie_create();
+
+TrieNode* trie_create_node();
+
+void trie_advanced_search(Trie* t,char* c,TrieType type);
+
+void trie_generate_suffix(TrieNode* t, List* l,char* pref);
+
+TrieNode* trie_search(Trie* t,char* c,TrieType type);
 
 #endif

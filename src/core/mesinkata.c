@@ -3,15 +3,15 @@
 boolean EndWord;
 Word currentWord;
 
-void IgnoreBlanks() {
-    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r' || currentChar == '\t'){
+void IgnoreBlanks(char blank) {
+    while (currentChar == blank || currentChar == '\n' || currentChar == '\r' || currentChar == '\t'){
         ADV();
     }
 }
 
-void STARTWORD(){
+void STARTWORD(char blank){
     START();
-    IgnoreBlanks();
+    IgnoreBlanks(blank);
     if (currentChar == MARK)
     {
         EndWord = true;
@@ -19,12 +19,12 @@ void STARTWORD(){
     else
     {
         EndWord = false;
-        CopyWord();
+        CopyWord(blank);
     }
 }
 
-void ADVWORD(){
-    IgnoreBlanks();
+void ADVWORD(char blank){
+    IgnoreBlanks(blank);
     if (currentChar == MARK)
     {
         EndWord = true;
@@ -32,14 +32,14 @@ void ADVWORD(){
     else
     {
         EndWord = false;
-        CopyWord();
-        IgnoreBlanks();
+        CopyWord(blank);
+        IgnoreBlanks(blank);
     }
 }
 
-void CopyWord(){
+void CopyWord(char blank){
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK && currentChar != '\n' && currentChar != '\r' && currentChar != '\t')
+    while (currentChar != blank && currentChar != MARK && currentChar != '\n' && currentChar != '\r' && currentChar != '\t')
     {
         if (currentWord.Length < NMax){ 
             currentWord.TabWord[currentWord.Length++] = currentChar;
