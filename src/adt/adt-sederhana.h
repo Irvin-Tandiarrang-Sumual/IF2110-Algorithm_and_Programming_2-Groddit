@@ -10,7 +10,7 @@
 #define MAXUSER 1000
 #define MAX_DESC_COUNT 1000
 
-extern boolean loggedIn = false;
+extern boolean loggedIn;
 
 typedef struct Comment{
     // 1-index
@@ -73,7 +73,7 @@ typedef struct Post{
     int author_id;
     Data_string title;
     Data_string content;
-    time_t created_at; // format :  "YYYY-MM-DD HH:MM:SS"
+    Data_string created_at; // format :  "YYYY-MM-DD HH:MM:SS"
     int upvotes;
     int downvotes;
 } Post;
@@ -92,7 +92,7 @@ typedef struct User{
 } User;
 
 extern User* curUser;
-extern int userCount = 0;
+extern int userCount;
 
 
 // ==================================== CONSTRUCTOR ====================================
@@ -118,40 +118,40 @@ Post createPost(int post_id, int subgroddit_id, int author_id,
 
 /*Voting Constructor*/
 Voting createVoting(int user_id, TargetType target_type, 
-                    char* target_id, VoteType vote_type);
+                    int target_id, VoteType vote_type);
 
 
 // ==================================================================================
 
-char* formatDate(time_t rawTime) {
-    struct tm *t = localtime(&rawTime);
+char* formatDate(Data_string rawTime);
+//     struct tm *t = localtime(&rawTime);
     
-    int year = t->tm_year + 1900;
-    int month = t->tm_mon + 1;
-    int day = t->tm_mday;
+//     int year = t->tm_year + 1900;
+//     int month = t->tm_mon + 1;
+//     int day = t->tm_mday;
 
-    char* str = (char*)malloc(11 * sizeof(char));
-    if (str == NULL) return NULL;
+//     char* str = (char*)malloc(11 * sizeof(char));
+//     if (str == NULL) return NULL;
 
-    str[0] = (year / 1000) + '0'; 
-    str[1] = ((year / 100) % 10) + '0';
-    str[2] = ((year / 10) % 10) + '0';
-    str[3] = (year % 10) + '0';
+//     str[0] = (year / 1000) + '0'; 
+//     str[1] = ((year / 100) % 10) + '0';
+//     str[2] = ((year / 10) % 10) + '0';
+//     str[3] = (year % 10) + '0';
 
-    str[4] = '/';
+//     str[4] = '/';
 
-    str[5] = (month / 10) + '0';
-    str[6] = (month % 10) + '0';
+//     str[5] = (month / 10) + '0';
+//     str[6] = (month % 10) + '0';
 
-    str[7] = '/';
+//     str[7] = '/';
 
-    str[8] = (day / 10) + '0';
-    str[9] = (day % 10) + '0';
+//     str[8] = (day / 10) + '0';
+//     str[9] = (day % 10) + '0';
 
-    str[10] = '\0';
+//     str[10] = '\0';
 
-    return str;
-}
+//     return str;
+// }
 
 // void generateID(char prefix, char* newID[],int idValue){
 //     newID[0] = prefix;
@@ -162,13 +162,13 @@ char* formatDate(time_t rawTime) {
 //     newID[4] = '\0';
 // }
 
-int getIDVal(Word word){
-    int ret = 0;
-    int len = word.Length;
-    ret += word.TabWord[len-1] - '0';
-    ret += 10 * (word.TabWord[len-2] - '0');
-    ret += 100 * (word.TabWord[len-3] - '0');
-    return;
-}
+int getIDVal(Word word);
+//     int ret = 0;
+//     int len = word.Length;
+//     ret += word.TabWord[len-1] - '0';
+//     ret += 10 * (word.TabWord[len-2] - '0');
+//     ret += 100 * (word.TabWord[len-3] - '0');
+//     return;
+// }
 
 #endif

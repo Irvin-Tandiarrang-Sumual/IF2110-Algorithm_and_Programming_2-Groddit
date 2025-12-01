@@ -3,7 +3,7 @@
 
 #include <stdlib.h>
 // #include "adt-sederhana.h"
-#include "include-all.h"
+// #include "include-all.h"
 
 // extern List listComment, listSocial, listSubgroddit, listVoting,
 //             listVoting, listPost, listUser;

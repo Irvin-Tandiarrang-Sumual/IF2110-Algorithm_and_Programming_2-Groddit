@@ -15,10 +15,10 @@ boolean saveComment(char* filename) {
     while (temp != NULL) {
         Comment *com = COMMENT(temp);
         fprintf(f,
-            "%d,%s,%s,%d,\"%s\",%d,%d\n",
+            "%d,%d,%d,%d,\"%s\",%d,%d\n",
             com->comment_id,
-            com->post_id.buffer,
-            com->author_id.buffer,
+            com->post_id,
+            com->author_id,
             com->parent_comment_id,
             com->content.buffer,
             com->upvotes,
@@ -43,9 +43,9 @@ boolean saveSocial(char* filename) {
     while (temp != NULL) {
         Social *soc = SOCIAL(temp);
         fprintf(f,
-            "%s,%s\n",
-            soc->follower_id.buffer,
-            soc->following_id.buffer
+            "%d,%d\n",
+            soc->follower_id,
+            soc->following_id
         );
         temp = temp->next;
     }
@@ -67,8 +67,8 @@ boolean saveSubgroddit(char* filename) {
     while (temp != NULL) {
         Subgroddit *sub = SUBGRODDI(temp);
         fprintf(f,
-            "%s,\"%s\"\n",
-            sub->subgroddit_id.buffer,
+            "%d,\"%s\"\n",
+            sub->subgroddit_id,
             sub->name.buffer
         );
         temp = temp->next;
@@ -107,10 +107,10 @@ boolean saveVoting(char* filename) {
         }
 
         fprintf(f,
-            "%s,%s,%s,%s\n",
-            v->user_id.buffer,
+            "%d,%s,%d,%s\n",
+            v->user_id,
             target_string,
-            v->target_id.buffer,
+            v->target_id,
             vote_string
         );
         temp = temp->next;
@@ -132,14 +132,15 @@ boolean savePost(char* filename) {
     Node* temp = listPost;
     while (temp != NULL) {
         Post *p = POST(temp);
+
         fprintf(f,
-            "%s,%s,%s,\"%s\",\"%s\",\"%s\",%d,%d\n",
-            p->post_id.buffer,
-            p->subgroddit_id.buffer,
-            p->author_id.buffer,
+            "%d,%d,%d,\"%s\",\"%s\",\"%s\",%d,%d\n",
+            p->post_id,
+            p->subgroddit_id,
+            p->author_id,
             p->title.buffer,
             p->content.buffer,
-            p->created_at.buffer,
+            p->created_at.buffer,   // created_at sekarang Data_string
             p->upvotes,
             p->downvotes
         );
@@ -163,12 +164,12 @@ boolean saveUser(char* filename) {
     while (temp != NULL) {
         User *u = USER(temp);
         fprintf(f,
-            "%s,\"%s\",\"%s\",%d,\"%s\"\n",
-            u->user_id.buffer,
+            "%d,\"%s\",\"%s\",%d,\"%s\"\n",
+            u->user_id,
             u->username.buffer,
             u->password.buffer,
             u->karma,
-            u->created_at.buffer
+            (u->created_at != NULL) ? u->created_at : ""
         );
         temp = temp->next;
     }
@@ -176,8 +177,6 @@ boolean saveUser(char* filename) {
     fclose(f);
     return true;
 }
-
-
 
 boolean SAVE() {
     char namaFolder[256];
@@ -192,7 +191,7 @@ boolean SAVE() {
 
     printf("Masukkan nama folder penyimpanan : ");
 
-    STARTWORD();
+    STARTWORD(' ');
 
     if (EndWord) {
         printf("Input folder tidak valid.\n");
@@ -218,8 +217,7 @@ boolean SAVE() {
             string_concat(temp, sizeof(temp), kata);
         }
 
-        
-        ADVWORD();
+        ADVWORD(' ');
     }
 
     string_copyStringToString(namaFolder, sizeof(namaFolder), temp);

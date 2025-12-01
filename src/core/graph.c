@@ -1,68 +1,70 @@
-#include "../adt/graph.h"
-#include "../adt/boolean.h"
-#include "../utils/algorithms.h"
+#include "../adt/adt-sederhana.h"   // for struct User, MAXUSER, boolean, Data_string
+#include "../adt/graph.h"           // for List, Trie, TrieNode, TrieType, USER, list_* helpers, ASCII_SIZE
+#include "../utils/algorithms.h"    // for min, list_sort, list_print, etc.
 #include <stdio.h>
+#include <stdlib.h>
 
 // ========================= Helper struct ====================================
 typedef struct {
     int cnt;
-    User* user;
+    User *user;
 } Pair;
 
-Pair* make_pair(int cnt, User* user) {
-    Pair* p = (Pair*)malloc(sizeof(Pair));
+Pair *make_pair(int cnt, User *user) {
+    Pair *p = (Pair *) malloc(sizeof(Pair));
     p->cnt = cnt;
     p->user = user;
     return p;
 }
 
-int cmp_pair(void* a, void* b) {
-    return ((Pair*)b)->cnt - ((Pair*)a)->cnt;
+int cmp_pair(void *a, void *b) {
+    return ((Pair *) b)->cnt - ((Pair *) a)->cnt;
 }
 // ============================================================================
 
-void follow(User* user,User* other){
-    // Check if the user is already followed or not
-    if( user->following[other->uID] != NULL ) {
-        printf("Anda sudah mengikuti %s.\n", other->username);
+void follow(User *user, User *other) {
+    // Check if the user is already following or not
+    if (user->following[other->uID] != NULL) {
+        printf("Anda sudah mengikuti %s.\n", other->username.buffer);
         return;
     }
+
     user->following[other->uID] = other;
     other->follower[user->uID] = user;
 }
 
-void unfollow(User* user,User* other){
-    if( user->following[other->uID] != NULL ) {
-        printf("Anda belum mengikuti %s\n", other->username);
+void unfollow(User *user, User *other) {
+    // User must already be following to unfollow
+    if (user->following[other->uID] == NULL) {
+        printf("Anda belum mengikuti %s\n", other->username.buffer);
         return;
     }
+
     user->following[other->uID] = NULL;
     other->follower[user->uID] = NULL;
 }
 
-void display_followers(User* user){
-    printf("Pengikut %s:\n", user->username);
-    for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
-        if( user->follower[cnt] == NULL ) continue;
-        printf("%d. %s\n", cnt, (char*)(user->follower[cnt]->username.buffer));
+void display_followers(User *user) {
+    printf("Pengikut %s:\n", user->username.buffer);
+    for (int cnt = 0; cnt < MAXUSER; cnt++) {
+        if (user->follower[cnt] == NULL) continue;
+        printf("%d. %s\n", cnt, user->follower[cnt]->username.buffer);
     }
-    return;
 }
 
-void display_following(User* user){
-    printf("Pengikut %s:\n", user->username);
-    for(int cnt = 0 ; cnt < MAXUSER ; cnt++){
-        if( user->following[cnt] == NULL ) continue;
-        printf("%d. %s\n", cnt, (char*)(user->following[cnt]->username.buffer));
+void display_following(User *user) {
+    printf("Mengikuti %s:\n", user->username.buffer);
+    for (int cnt = 0; cnt < MAXUSER; cnt++) {
+        if (user->following[cnt] == NULL) continue;
+        printf("%d. %s\n", cnt, user->following[cnt]->username.buffer);
     }
-    return;
 }
 
-// ASSUMPTION : A friend B jika A follow B
-void recommendation(User* user) {
+// ASSUMPTION : A is friend with B jika A follow B dan B follow A
+void recommendation(User *user) {
     List queue = NULL, l = NULL;
     push_back(&queue, user);
-    
+
     // Inisialisasi untuk BFS
     boolean vis[MAXUSER];
     int depth[MAXUSER];
@@ -70,25 +72,25 @@ void recommendation(User* user) {
         vis[i] = false;
         depth[i] = -1;
     }
-    
+
     vis[user->uID] = true;
     depth[user->uID] = 0;
-    
+
     // Lakukan BFS sampai kedalaman 3
-    while (empty(queue) == false) {
-        User* currentUser = USER(queue);
+    while (!empty(queue)) {
+        User *currentUser = USER(queue);
         int id = currentUser->uID;
-        
+
         if (depth[id] >= 3) {
             pop_front(&queue);
             continue;
         }
-        
+
         for (int i = 0; i < MAXUSER; i++) {
-            User* neighbour = currentUser->following[i];
-            if (neighbour != NULL ) {
+            User *neighbour = currentUser->following[i];
+            if (neighbour != NULL) {
                 int uID = neighbour->uID;
-                if (vis[uID] == false) {
+                if (!vis[uID]) {
                     vis[uID] = true;
                     depth[uID] = depth[id] + 1;
                     push_back(&queue, neighbour);
@@ -98,7 +100,7 @@ void recommendation(User* user) {
         }
         pop_front(&queue);
     }
-    
+
     // Mencatat teman dari current user
     // Friend = Saling follow
     boolean isFriend[MAXUSER];
@@ -107,38 +109,38 @@ void recommendation(User* user) {
     }
 
     for (int i = 0; i < MAXUSER; i++) {
-        if (user->following[i] != NULL && user->follower[i] != NULL ) {
-            isFriend[i] = true; 
+        if (user->following[i] != NULL && user->follower[i] != NULL) {
+            isFriend[i] = true;
         }
     }
 
-    // Hitung jumlah teman yang mutual
+    // Hitung jumlah mutual friend
     List tl = l, res = NULL;
     while (tl != NULL) {
-        User* potentialUser = USER(tl);
+        User *potentialUser = USER(tl);
         int id = potentialUser->uID;
 
-        // Skip perhitungan bagi yang sudah di follow
-        if (isFriend[id]) {
+        // Skip yang sudah jadi friend
+        if (isFriend[id] || id == user->uID) {
             tl = tl->next;
             continue;
         }
 
         int cnt = 0;
-        
+
         for (int i = 0; i < MAXUSER; i++) {
-            User* friendOfPotential = potentialUser->following[i];
+            User *friendOfPotential = potentialUser->following[i];
 
             if (friendOfPotential != NULL) {
                 int uID = friendOfPotential->uID;
-                // Cek apakah orang tsb adalah teman kita (dan bukan kita sendiri)
-                // friendOfPotential harus juga follow friendOfPotential (mutal follow => friend)
-                if (uID != user->uID && isFriend[uID] && potentialUser->follower[uID] != NULL ) {
+                // Cek apakah orang tsb adalah teman kita (mutual follow) dan bukan kita sendiri
+                if (uID != user->uID && isFriend[uID] &&
+                    potentialUser->follower[uID] != NULL) {
                     cnt++;
                 }
             }
         }
-        
+
         push_back(&res, make_pair(cnt, potentialUser));
         tl = tl->next;
     }
@@ -147,47 +149,57 @@ void recommendation(User* user) {
     list_sort(&res, cmp_pair);
     List print = res;
     int len = length(res);
-    
-    for (int i = 0; i < min(len, 10); i++) {
-        if( ((Pair*)print->info)->cnt == 0 ) continue;
-        printf("%d. %s (%d mutual connections)\n", i + 1, ((Pair*)print->info)->user->username, ((Pair*)print->info)->cnt);
+
+    int printed = 0;
+    for (int i = 0; i < len && printed < 10 && print != NULL; i++) {
+        Pair *p = (Pair *) print->info;
+        if (p->cnt > 0) {
+            printf("%d. %s (%d mutual connections)\n",
+                   printed + 1,
+                   p->user->username.buffer,
+                   p->cnt);
+            printed++;
+        }
         print = print->next;
     }
 
-    // Clean the list
+    // Clean the list (Pair*)
     List cleaner = res;
     while (cleaner != NULL) {
-        Pair* p = (Pair*)cleaner->info;
+        Pair *p = (Pair *) cleaner->info;
         free(p);
         cleaner = cleaner->next;
     }
 
     while (!empty(res)) {
-        pop_front(&res); 
+        pop_front(&res);
     }
 }
 
 // ===================================== Trie Methods ============================================
 
-void trie_insert(TrieNode* t, char* c){
-    TrieNode* temp = t;
-    if(temp->adj[(int)*c] == NULL){
-        TrieNode* newNode = trie_create_node();
-        temp->adj[(int)*c] = newNode;
+TrieNode *trie_create_node();
+
+void trie_insert(TrieNode *t, char *c) {
+    TrieNode *temp = t;
+
+    if (temp->adj[(int) *c] == NULL) {
+        TrieNode *newNode = trie_create_node();
+        temp->adj[(int) *c] = newNode;
     }
-    if( *c == '\0' ) return;
-    trie_insert(temp->adj[(int)*c],c+1);
+    if (*c == '\0') return;
+    trie_insert(temp->adj[(int) *c], c + 1);
 }
 
-Trie* trie_create(){
-    Trie* t = (Trie*) malloc(sizeof(Trie));
+Trie *trie_create() {
+    Trie *t = (Trie *) malloc(sizeof(Trie));
     t->root = trie_create_node();
     return t;
 }
 
-TrieNode* trie_create_node(){
-    TrieNode* newNode = malloc(sizeof(TrieNode));
-    for(int i = 0 ; i < ASCII_SIZE ; i++){
+TrieNode *trie_create_node() {
+    TrieNode *newNode = (TrieNode *) malloc(sizeof(TrieNode));
+    for (int i = 0; i < ASCII_SIZE; i++) {
         newNode->adj[i] = NULL;
     }
     return newNode;
@@ -195,51 +207,54 @@ TrieNode* trie_create_node(){
 
 // ========================================= Advanced Search ====================================
 
-void trie_advanced_search(Trie* t,char* c,TrieType type){
+TrieNode *trie_search(Trie *t, char *c, TrieType type);
+void trie_generate_suffix(TrieNode *t, List *l, char *pref);
+
+void trie_advanced_search(Trie *t, char *c, TrieType type) {
     TrieNode *temp = trie_search(t, c, type);
-    if( temp == NULL ) return; // No prefix found
+    if (temp == NULL) return; // No prefix found
     List suffixes = NULL;
-    trie_generate_suffix(temp,&suffixes,c);
+    trie_generate_suffix(temp, &suffixes, c);
 }
 
-TrieNode* trie_search(Trie* t,char* c,TrieType type){
-    TrieNode* temp = t->root;
-    char* str = c;
-    while( *c != '\0' ){
-        if( temp->adj[(int)*c] == NULL ){
-            switch(type){
+TrieNode *trie_search(Trie *t, char *c, TrieType type) {
+    TrieNode *temp = t->root;
+    char *str = c;
+    while (*c != '\0') {
+        if (temp->adj[(int) *c] == NULL) {
+            switch (type) {
                 case NAME:
                     printf("Tidak terdapat pengguna dengan prefix username: %s\n", str);
                     break;
                 case SUB:
                     printf("Tidak terdapat subgroddit dengan prefix: %s\n", str);
                     break;
-                case POST:
-                    printf("Tidak terdapat postingan dengan  prefix: %s\n", str);
+                case POSTS:
+                    printf("Tidak terdapat postingan dengan prefix: %s\n", str);
                     break;
             }
             return NULL;
         }
-        temp = temp->adj[(int)*c];
+        temp = temp->adj[(int) *c];
         c++;
     }
     return temp;
 }
 
-void trie_generate_suffix(TrieNode* t, List* l,char* pref) {
-    TrieNode* temp = t;
+void trie_generate_suffix(TrieNode *t, List *l, char *pref) {
+    TrieNode *temp = t;
     for (int i = 0; i < ASCII_SIZE; i++) {
         if (i == 0 && temp->adj[i] != NULL) {
             printf("%s", pref);
             list_print(*l);
         }
         if (i != 0 && temp->adj[i] != NULL) {
-            char* newChar = (char*)malloc(sizeof(char));
-            *newChar = i;
+            char *newChar = (char *) malloc(sizeof(char));
+            *newChar = (char) i;
             push_back(l, newChar);
             trie_generate_suffix(temp->adj[i], l, pref);
-            
-            void* dataToFree = pop_back_get_info(l);
+
+            void *dataToFree = pop_back_get_info(l);
             free(dataToFree);
         }
     }

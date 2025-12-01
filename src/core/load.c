@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 #include "../adt/include-all.h"
 
 static void kataParseToCString(KataParse kata, char *hasil, int maxLength) {
@@ -5,8 +7,7 @@ static void kataParseToCString(KataParse kata, char *hasil, int maxLength) {
 
     if (kata.length < maxLength - 1) {
         n = kata.length;
-    }
-    else {
+    } else {
         n = maxLength - 1;
     }
 
@@ -20,6 +21,17 @@ static void dataStringFromKataParse(Data_string *string, KataParse kata) {
     char temp[N_MAX];
     kataParseToCString(kata, temp, N_MAX);
     copy(string, temp);
+}
+
+static char* cStringHeapFromKataParse(KataParse kata) {
+    char temp[N_MAX];
+    kataParseToCString(kata, temp, N_MAX);
+    size_t len = strlen(temp);
+    char *res = (char*) malloc(len + 1);
+    if (res != NULL) {
+        strcpy(res, temp);
+    }
+    return res;
 }
 
 static TargetType parseTargetType(KataParse kata) {
@@ -63,10 +75,10 @@ boolean loadComment(char* filename) {
         temp.comment_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.post_id, currentKataParse);
+        temp.post_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.author_id, currentKataParse);
+        temp.author_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         temp.parent_comment_id = kataToIntParse(currentKataParse);
@@ -103,10 +115,10 @@ boolean loadSocial(char* filename) {
     while (!endKataParse) {
         Social temp;
 
-        dataStringFromKataParse(&temp.follower_id, currentKataParse);
+        temp.follower_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.following_id, currentKataParse);
+        temp.following_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         Social *hasil = (Social*) malloc(sizeof(Social));
@@ -131,7 +143,7 @@ boolean loadSubgroddit(char* filename) {
     while (!endKataParse) {
         Subgroddit temp;
 
-        dataStringFromKataParse(&temp.subgroddit_id, currentKataParse);
+        temp.subgroddit_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.name, currentKataParse);
@@ -159,13 +171,13 @@ boolean loadVoting(char* filename) {
     while (!endKataParse) {
         Voting temp;
 
-        dataStringFromKataParse(&temp.user_id, currentKataParse);
+        temp.user_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         temp.target_type = parseTargetType(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.target_id, currentKataParse);
+        temp.target_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         temp.vote_type = parseVoteType(currentKataParse);
@@ -193,13 +205,13 @@ boolean loadPost(char* filename) {
     while (!endKataParse) {
         Post temp;
 
-        dataStringFromKataParse(&temp.post_id, currentKataParse);
+        temp.post_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.subgroddit_id, currentKataParse);
+        temp.subgroddit_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.author_id, currentKataParse);
+        temp.author_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.title, currentKataParse);
@@ -239,7 +251,7 @@ boolean loadUser(char* filename) {
     while (!endKataParse) {
         User temp;
 
-        dataStringFromKataParse(&temp.user_id, currentKataParse);
+        temp.user_id = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.username, currentKataParse);
@@ -251,8 +263,13 @@ boolean loadUser(char* filename) {
         temp.karma = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        dataStringFromKataParse(&temp.created_at, currentKataParse);
+        temp.created_at = cStringHeapFromKataParse(currentKataParse);
         ADVKATAPARSE();
+
+        for (int i = 0; i < MAXUSER; i++) {
+            temp.follower[i] = NULL;
+            temp.following[i] = NULL;
+        }
 
         User *hasil = (User*) malloc(sizeof(User));
         *hasil = temp;
@@ -275,5 +292,3 @@ boolean LOAD(char* foldername) {
 
     return success;
 }
-
-

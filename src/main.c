@@ -8,6 +8,10 @@ List listVoting = NULL;
 List listPost = NULL;
 List listUser = NULL;
 
+boolean loggedIn = false;
+int userCount = 0;
+User *curUser = NULL;
+
 typedef enum CommandType {
     PERINTAH_INVALID = 0,
 
