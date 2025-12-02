@@ -67,7 +67,7 @@ void pop_back(List* list) {
 
     Address deleteNode = temp->next;
     temp->next = NULL;
-    free(deleteNode); 
+    free(deleteNode);
 }
 
 void pop_front(List* list) {
@@ -146,7 +146,176 @@ void* pop_back_get_info(List* list) {
     Address deleteNode = temp->next;
     info_data = deleteNode->info;
     temp->next = NULL;
-    free(deleteNode); 
+    free(deleteNode);
     
     return info_data;
+}
+
+void print_post(int subgroddit_id, char* post_title, int author_id, char* created_at,
+                char* content, int upvotes, int downvotes) {
+    // Tampilkan isi post
+    printf("═══════════════════════════════════════\n");
+    printf("[%s] %s\n", find_subgroddit_name_by_id(subgroddit_id), post_title);
+    printf("oleh: %s (%s)\n", find_user_username_by_id(author_id), created_at);
+    printf("═══════════════════════════════════════\n");
+    printf("%s\n\n", content);
+    printf("Up: %d   Down: %d\n", upvotes, downvotes);
+}
+void print_comment_replies(int parentID, int level) {
+    Address curr = listComment;
+    while ((curr!=NULL)) {
+        if (COMMENT(curr)->parent_comment_id == parentID) {
+            // indentasi
+            for (int i = 0; i < level; i++){
+                printf("   ");
+            }
+            printf("L-- [%d] (%s) %s\n", COMMENT(curr)->comment_id,
+                find_user_username_by_id(COMMENT(curr)->author_id), COMMENT(curr)->content.buffer);
+            printf("   Up: %d  Down: %d\n", COMMENT(curr)->upvotes, COMMENT(curr)->downvotes);
+            // indentasi
+            for (int i = 0; i < level; i++){
+                printf("   ");
+            }
+            print_comment_replies(COMMENT(curr)->comment_id, level + 1);
+        }
+        curr = curr->next;
+    }
+    
+}
+
+void print_comments_for_post(int post_id) {
+    List comments = listComment;
+    if (comments == NULL) {
+        printf("Belum ada komentar.\n");
+        return;
+    }
+    printf("Komentar:\n");
+    Address curr = comments;
+    int counter = 1;
+    while (curr != NULL)
+    {
+        // cari root
+        if (COMMENT(curr)->post_id == post_id && COMMENT(curr)->parent_comment_id == -1) {
+            // print komen
+            printf("%d. [%d] (%s) %s\n", counter, COMMENT(curr)->comment_id,
+                find_user_username_by_id(COMMENT(curr)->author_id), COMMENT(curr)->content.buffer);
+            printf("   Up: %d  Down: %d\n", COMMENT(curr)->upvotes, COMMENT(curr)->downvotes);
+            // print replies dari komen root
+            print_comment_replies(COMMENT(curr)->comment_id, 1);
+            counter++;
+        }
+        curr = curr->next;
+    }
+}
+
+char* find_subgroddit_name_by_id(int subgroddit_id) {
+    List list = listSubgroddit;
+    Address curr = list;
+
+    while (curr != NULL) {
+        if (SUBGRODDI(curr)->subgroddit_id == subgroddit_id) {
+            return SUBGRODDI(curr)->name.buffer;
+        }
+        curr = curr->next;
+    }
+    return "ERROR : [NOT FOUND SUBGGRODIT FOR THIS ID]";
+}
+
+char* find_user_username_by_id(int user_id) {
+    List list = listUser; 
+    Address curr = list;
+
+    while (curr != NULL) {
+        if (USER(curr)->user_id == user_id) {
+            return USER(curr)->username.buffer;
+        }
+        curr = curr->next;
+    }
+    return "ERROR : [USER NOT FOUND]";
+}
+
+void delete_related_votes(List *list, int targetID, TargetType type) {
+    if (*list == NULL) return;
+
+    Address curr = *list;
+    Address prev = NULL;
+    Address temp;
+
+    while (curr != NULL) {
+        // Casting info ke tipe Voting agar bisa dibaca field-nya
+        if (VOTING(curr)->target_type == type && VOTING(curr)->target_id== targetID) {
+            temp = curr;
+            if (prev == NULL) {
+                *list = curr->next;
+                curr = *list;
+            } else {
+                prev->next = curr->next;
+                curr = curr->next;
+            }
+
+            if (temp->info != NULL) {
+                free(temp->info);
+            }
+            free(temp);
+
+        } else {
+            prev = curr;
+            curr = curr->next;
+        }
+    }
+}
+
+void delete_post_by_id(List* list, int postID) {
+    if (*list == NULL) {
+        printf("Tidak terdapat post sama sekali");
+        return;
+    }
+
+    Address curr = *list;
+    Address prev = NULL;
+
+    while (curr != NULL) {
+        if (POST(curr)->post_id == postID) {
+            // delete
+            if (prev == NULL) {
+                *list = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+            free(curr);
+            // hapus related votes-nya juga
+            delete_related_votes(&listVoting, postID, POST);
+            return;
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+}
+
+void delete_all_comments_by_post_id(List* list, int postID) {
+    if (*list == NULL) {
+        return;
+    }
+
+    Address curr = *list;
+    Address prev = NULL;
+    Address temp;
+    while (curr != NULL) {
+        if (COMMENT(curr)->post_id == postID) {
+            temp = curr;
+            if (prev == NULL) {
+                *list = curr->next;
+                curr = *list;
+            } else {
+                prev->next = curr->next;
+                curr = curr->next;
+            }
+            // hapus vote yang relate juga
+            delete_related_votes(&listVoting, COMMENT(curr)->comment_id, COMMENT);
+            free(temp);
+        } else {
+            prev = curr;
+            curr = curr->next;
+        }
+    }
 }

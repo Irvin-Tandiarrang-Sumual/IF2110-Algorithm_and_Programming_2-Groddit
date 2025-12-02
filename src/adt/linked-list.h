@@ -60,4 +60,20 @@ void* pop_back_get_info(List* list) ;
 
 void list_print(List list);
 
+void print_post(int subgroddit_id, char* post_title, int author_id, char* created_at,
+                char* content, int upvotes, int downvotes);
+
+void print_comment_replies(int parentID, int level);
+
+void print_comments_for_post(int post_id);
+
+char* find_subgroddit_name_by_id(int subgroddit_id);
+
+char* find_user_username_by_id(int user_id);
+
+void delete_post_by_id(List* list, int postID);
+
+void delete_all_comments_by_post_id(List* list, int postID);
+
+void delete_related_votes(List *list, int targetID, TargetType type);
 #endif

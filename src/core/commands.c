@@ -103,7 +103,7 @@ void handle_login() {
     }
 
     // Terima input username
-    puts("Masukkan username:");    
+    puts("Masukkan username:");
     STARTWORD(' ');
     ADVWORD(' ');
 
@@ -204,6 +204,125 @@ void handle_profile() {
     puts("---------------------");
 }
 
+// =================================== POST (F5) =================================== //
+void handle_post() {
+    // Command : POST;
+
+}
+
+void handle_view_post() {
+    // Command : VIEW_POST [POST_ID];
+    if (!loggedIn) {
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("VIEW_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int  pID    = getIDVal(postID);
+
+    if (!EndWord) {
+        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("VIEW_POST [POST_ID]");
+        return;
+    }
+
+    // Cek dulu post dengan id tersebut ada atau engga
+    List postNode = listPost;
+    while (postNode != NULL) {
+        if (POST(postNode)->post_id == pID) break;
+        postNode = postNode->next;
+    }
+
+    // Post tidak ditemukan
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // tampilin post
+    print_post(POST(postNode)->subgroddit_id, POST(postNode)->title.buffer,
+                POST(postNode)->author_id, POST(postNode)->created_at.buffer, POST(postNode)->content.buffer,
+                POST(postNode)->upvotes, POST(postNode)->downvotes);
+
+    // tampilin komentar
+    print_comments_for_post(POST(postNode)->post_id);
+}
+
+void handle_delete_post() {
+    // Command : DELETE_POST [POST_ID];
+    if (!loggedIn) {
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("DELETE_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int  pID    = getIDVal(postID);
+
+    if (!EndWord) {
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("DELETE_POST [POST_ID]");
+        return;
+    }
+
+    // Cek dulu post dengan id tersebut ada atau engga
+    List postNode = listPost;
+    while (postNode != NULL) {
+        if (POST(postNode)->post_id == pID) break;
+        postNode = postNode->next;
+    }
+
+    // Post tidak ditemukan
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Cek pemiliknya atau bukan
+    // Post ditemukan dan post bukan milik user
+    if (POST(postNode)->author_id != curUser->uID) {
+        printf("Anda tidak dapat menghapus post yang diunggah orang lain");
+        return;
+    }
+
+    // Ditemukan dan milik current user
+    printf("Apakah Anda yakin ingin menghapus post [P%03d]\n\"%s\"?(Y/N)", 
+        pID, POST(postNode)->content.buffer);
+
+    // Konfirmasi Y/N
+    STARTWORD(' '); // ni bener buat minta lagi(?)
+    Word confimation = currentWord;
+    if (string_strcmp(confimation.TabWord, "N") == 0 || string_strcmp(confimation.TabWord, "n") == 0 ) {
+        printf("Post tidak jadi dihapus");
+        return;
+    } else if (string_strcmp(confimation.TabWord, "Y") == 0 || string_strcmp(confimation.TabWord, "y") == 0) {
+        // Hapus post
+        delete_post_by_id(&listPost, pID);
+
+        // Hapus semua komen yang related juga
+        delete_all_comments_by_post_id(&listComment, pID);
+
+        // Pesan berhasil dihapus
+        printf("Post [P%03d] dan seluruh komentar terkait berhasil dihapus!", pID);
+        return;
+    } else {
+        printf("Input Anda tidak valid, silahkan mulai delete dari awal");
+        return;
+    }
+}
 // =================================== VOTING ===================================
 void handle_upvote_post() {
     if (!loggedIn) {

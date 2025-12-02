@@ -22,9 +22,9 @@ void handle_quit();
 void handle_profile();
 
 // F05 - Post
-// void handle_post();
-// void handle_view_post();
-// void handle_delete_post();
+void handle_post();
+void handle_view_post();
+void handle_delete_post();
 
 // F06 - Subgroddit
 // void handle_create_subgroddit();
