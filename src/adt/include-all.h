@@ -20,6 +20,7 @@
 
 #include "save.h"
 #include "load.h"
+#include "commands.h"
 
 
 

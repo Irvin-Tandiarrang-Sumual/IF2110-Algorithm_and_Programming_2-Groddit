@@ -350,6 +350,13 @@ boolean LOAD() {
         return false;
     }
 
+    listComment = NULL;
+    listSocial = NULL;
+    listSubgroddit = NULL;
+    listVoting = NULL;
+    listPost = NULL;
+    listUser = NULL;
+
     char namaFolder[256];
     char folderPath[512];
 
