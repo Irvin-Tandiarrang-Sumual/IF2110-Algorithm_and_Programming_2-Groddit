@@ -1,9 +1,33 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include "../adt/include-all.h"
 
+#define USER_PREFIX "USER"
+#define POST_PREFIX "P"
+#define COMMENT_PREFIX "C"
+#define SUBGRODDIT_PREFIX "S"
+
+char* intToID(char* idStart, int idInt) {
+    int lenStart = 0;
+    while (idStart[lenStart] != '\0') {
+        lenStart++;
+    }
+
+    int totalLen = lenStart + 3 + 1;
+
+    char* hasil = (char*) malloc(totalLen * sizeof(char));
+    if (hasil == NULL) {
+        return NULL;
+    }
+
+    snprintf(hasil, totalLen, "%s%03d", idStart, idInt);
+
+    return hasil;
+}
+
 boolean saveComment(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
@@ -13,40 +37,99 @@ boolean saveComment(char* filename) {
 
     Node* temp = listComment;
     while (temp != NULL) {
-        Comment *com = COMMENT(temp);
-        fprintf(f,
-            "%d,%d,%d,%d,\"%s\",%d,%d\n",
+        Comment* com = COMMENT(temp);
+
+        char* postID = intToID(POST_PREFIX, com->post_id);
+        char* authorID = intToID(USER_PREFIX, com->author_id);
+
+        const char* postIDStr;
+        if (postID != NULL) {
+            postIDStr = postID;
+        }
+        else {
+            postIDStr = "";
+        }
+
+        const char* authorIDStr;
+        if (authorID != NULL) {
+            authorIDStr = authorID;
+        }
+        else {
+            authorIDStr = "";
+        }
+
+        fprintf(
+            f,
+            "%d,%s,%s,%d,\"%s\",%d,%d\n",
             com->comment_id,
-            com->post_id,
-            com->author_id,
+            postIDStr,
+            authorIDStr,
             com->parent_comment_id,
             com->content.buffer,
             com->upvotes,
             com->downvotes
         );
+
+        if (postID) {
+            free(postID);
+        }
+        if (authorID) {
+            free(authorID);
+        }
+
         temp = temp->next;
     }
+
     fclose(f);
     return true;
 }
 
 boolean saveSocial(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
     }
 
-    fprintf(f, "follower_id,following_id\n");
+    fprintf(f, "user_id,following_id\n");
 
     Node* temp = listSocial;
     while (temp != NULL) {
-        Social *soc = SOCIAL(temp);
-        fprintf(f,
-            "%d,%d\n",
-            soc->follower_id,
-            soc->following_id
+        Social* soc = SOCIAL(temp);
+
+        char* followerID = intToID(USER_PREFIX, soc->follower_id);
+        char* followingID = intToID(USER_PREFIX, soc->following_id);
+
+        const char* followerIDStr;
+        if (followerID != NULL) {
+            followerIDStr = followerID;
+        }
+        else {
+            followerIDStr = "";
+        }
+
+        const char* followingIDStr;
+        if (followingID != NULL) {
+            followingIDStr = followingID;
+        }
+        else {
+            followingIDStr = "";
+        }
+
+        fprintf(
+            f,
+            "%s,%s\n",
+            followerIDStr,
+            followingIDStr
         );
+
+        if (followerID) {
+            free(followerID);
+        }
+        if (followingID) {
+            free(followingID);
+        }
+
         temp = temp->next;
     }
 
@@ -55,7 +138,7 @@ boolean saveSocial(char* filename) {
 }
 
 boolean saveSubgroddit(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
@@ -65,12 +148,29 @@ boolean saveSubgroddit(char* filename) {
 
     Node* temp = listSubgroddit;
     while (temp != NULL) {
-        Subgroddit *sub = SUBGRODDI(temp);
-        fprintf(f,
-            "%d,\"%s\"\n",
-            sub->subgroddit_id,
+        Subgroddit* sub = SUBGRODDI(temp);
+
+        char* subID = intToID(SUBGRODDIT_PREFIX, sub->subgroddit_id);
+
+        const char* subIDStr;
+        if (subID != NULL) {
+            subIDStr = subID;
+        }
+        else {
+            subIDStr = "";
+        }
+
+        fprintf(
+            f,
+            "%s,\"%s\"\n",
+            subIDStr,
             sub->name.buffer
         );
+
+        if (subID) {
+            free(subID);
+        }
+
         temp = temp->next;
     }
 
@@ -79,7 +179,7 @@ boolean saveSubgroddit(char* filename) {
 }
 
 boolean saveVoting(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
@@ -89,30 +189,74 @@ boolean saveVoting(char* filename) {
 
     Node* temp = listVoting;
     while (temp != NULL) {
-        Voting *v = VOTING(temp);
+        Voting* v = VOTING(temp);
 
         char* target_string;
         char* vote_string;
 
         if (v->target_type == POST) {
             target_string = "POST";
-        } else {
+        }
+        else {
             target_string = "COMMENT";
         }
 
         if (v->vote_type == UPVOTE) {
             vote_string = "UPVOTE";
-        } else {
+        }
+        else {
             vote_string = "DOWNVOTE";
         }
 
-        fprintf(f,
-            "%d,%s,%d,%s\n",
-            v->user_id,
+        char* userID = intToID(USER_PREFIX, v->user_id);
+
+        char* targetID = NULL;
+        char targetIDBuf[32];
+
+        if (v->target_type == POST) {
+            targetID = intToID(POST_PREFIX, v->target_id);
+        }
+        else {
+            snprintf(targetIDBuf, sizeof(targetIDBuf), "%d", v->target_id);
+        }
+
+        const char* userIDStr;
+        if (userID != NULL) {
+            userIDStr = userID;
+        }
+        else {
+            userIDStr = "";
+        }
+
+        const char* targetIDStr;
+        if (v->target_type == POST) {
+            if (targetID != NULL) {
+                targetIDStr = targetID;
+            }
+            else {
+                targetIDStr = "";
+            }
+        }
+        else {
+            targetIDStr = targetIDBuf;
+        }
+
+        fprintf(
+            f,
+            "%s,%s,%s,%s\n",
+            userIDStr,
             target_string,
-            v->target_id,
+            targetIDStr,
             vote_string
         );
+
+        if (userID) {
+            free(userID);
+        }
+        if (targetID) {
+            free(targetID);
+        }
+
         temp = temp->next;
     }
 
@@ -121,7 +265,7 @@ boolean saveVoting(char* filename) {
 }
 
 boolean savePost(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
@@ -131,19 +275,59 @@ boolean savePost(char* filename) {
 
     Node* temp = listPost;
     while (temp != NULL) {
-        Post *p = POST(temp);
+        Post* p = POST(temp);
 
-        fprintf(f,
-            "%d,%d,%d,\"%s\",\"%s\",\"%s\",%d,%d\n",
-            p->post_id,
-            p->subgroddit_id,
-            p->author_id,
+        char* postID = intToID(POST_PREFIX, p->post_id);
+        char* subgrodditID = intToID(SUBGRODDIT_PREFIX, p->subgroddit_id);
+        char* authorID = intToID(USER_PREFIX, p->author_id);
+
+        const char* postIDStr;
+        if (postID != NULL) {
+            postIDStr = postID;
+        }
+        else {
+            postIDStr = "";
+        }
+
+        const char* subgrodditIDStr;
+        if (subgrodditID != NULL) {
+            subgrodditIDStr = subgrodditID;
+        }
+        else {
+            subgrodditIDStr = "";
+        }
+
+        const char* authorIDStr;
+        if (authorID != NULL) {
+            authorIDStr = authorID;
+        }
+        else {
+            authorIDStr = "";
+        }
+
+        fprintf(
+            f,
+            "%s,%s,%s,\"%s\",\"%s\",\"%s\",%d,%d\n",
+            postIDStr,
+            subgrodditIDStr,
+            authorIDStr,
             p->title.buffer,
             p->content.buffer,
-            p->created_at.buffer,   // created_at sekarang Data_string
+            p->created_at.buffer,
             p->upvotes,
             p->downvotes
         );
+
+        if (postID) {
+            free(postID);
+        }
+        if (subgrodditID) {
+            free(subgrodditID);
+        }
+        if (authorID) {
+            free(authorID);
+        }
+
         temp = temp->next;
     }
 
@@ -152,7 +336,7 @@ boolean savePost(char* filename) {
 }
 
 boolean saveUser(char* filename) {
-    FILE *f = fopen(filename, "w");
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
         printf("ERROR : FAILED TO OPEN %s\n", filename);
         return false;
@@ -162,15 +346,40 @@ boolean saveUser(char* filename) {
 
     Node* temp = listUser;
     while (temp != NULL) {
-        User *u = USER(temp);
-        fprintf(f,
-            "%d,\"%s\",\"%s\",%d,\"%s\"\n",
-            u->user_id,
+        User* u = USER(temp);
+
+        char* userID = intToID(USER_PREFIX, u->user_id);
+
+        const char* userIDStr;
+        if (userID != NULL) {
+            userIDStr = userID;
+        }
+        else {
+            userIDStr = "";
+        }
+
+        const char* createdAtStr;
+        if (u->created_at != NULL) {
+            createdAtStr = u->created_at;
+        }
+        else {
+            createdAtStr = "";
+        }
+
+        fprintf(
+            f,
+            "%s,\"%s\",\"%s\",%d,\"%s\"\n",
+            userIDStr,
             u->username.buffer,
             u->password.buffer,
             u->karma,
-            (u->created_at != NULL) ? u->created_at : ""
+            createdAtStr
         );
+
+        if (userID) {
+            free(userID);
+        }
+
         temp = temp->next;
     }
 
@@ -282,7 +491,7 @@ boolean SAVE() {
 
     if (success) {
         printf("Penyimpanan telah berhasil dilakukan!\n");
-    } 
+    }
     else {
         printf("Penyimpanan gagal dilakukan!\n");
     }

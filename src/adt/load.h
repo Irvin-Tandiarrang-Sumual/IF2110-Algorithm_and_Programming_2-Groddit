@@ -7,7 +7,7 @@ boolean loadSubgroddit(char* filename);
 boolean loadVoting(char* filename);
 boolean loadPost(char* filename);
 boolean loadUser(char* filename);
-boolean LOAD(char* foldername);
+boolean LOAD();
 
 
 #endif

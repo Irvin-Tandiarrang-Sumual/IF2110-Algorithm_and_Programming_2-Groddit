@@ -10,7 +10,7 @@ List listUser = NULL;
 
 boolean loggedIn = false;
 int userCount = 0;
-User *curUser = NULL;
+User* curUser = NULL;
 
 typedef enum CommandType {
     PERINTAH_INVALID = 0,
@@ -65,6 +65,166 @@ typedef struct CommandInput {
     char data[NMax];
     int pos;
 } CommandInput;
+
+int countList(List l) {
+    int count = 0;
+    Node* p = l;
+
+    while (p != NULL) {
+        count++;
+        p = p->next;
+    }
+
+    return count;
+}
+
+const char* targetTypeToString(TargetType t) {
+    if (t == POST) {
+        return "POST";
+    }
+    else {
+        return "COMMENT";
+    }
+}
+
+const char* voteTypeToString(VoteType v) {
+    if (v == UPVOTE) {
+        return "UPVOTE";
+    }
+    else {
+        return "DOWNVOTE";
+    }
+}
+
+void printAllUsers() {
+    printf("===== USERS =====\n");
+    Node* p = listUser;
+    int idx = 1;
+
+    while (p != NULL) {
+        User* u = USER(p);
+
+        printf("User #%d\n", idx);
+        printf("  user_id (int) : %d\n", u->user_id);
+        printf("  uID          : %d\n", u->uID);
+        printf("  username     : %s\n", u->username.buffer);
+        printf("  password     : %s\n", u->password.buffer);
+        printf("  karma        : %d\n", u->karma);
+        if (u->created_at != NULL) {
+            printf("  created_at   : %s\n", u->created_at);
+        }
+        else {
+            printf("  created_at   : (null)\n");
+        }
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
+
+void printAllPosts() {
+    printf("===== POSTS =====\n");
+    Node* p = listPost;
+    int idx = 1;
+
+    while (p != NULL) {
+        Post* post = POST(p);
+
+        printf("Post #%d\n", idx);
+        printf("  post_id        : %d\n", post->post_id);
+        printf("  subgroddit_id  : %d\n", post->subgroddit_id);
+        printf("  author_id      : %d\n", post->author_id);
+        printf("  title          : %s\n", post->title.buffer);
+        printf("  content        : %s\n", post->content.buffer);
+        printf("  created_at     : %s\n", post->created_at.buffer);
+        printf("  upvotes        : %d\n", post->upvotes);
+        printf("  downvotes      : %d\n", post->downvotes);
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
+
+void printAllComments() {
+    printf("===== COMMENTS =====\n");
+    Node* p = listComment;
+    int idx = 1;
+
+    while (p != NULL) {
+        Comment* c = COMMENT(p);
+
+        printf("Comment #%d\n", idx);
+        printf("  comment_id         : %d\n", c->comment_id);
+        printf("  post_id            : %d\n", c->post_id);
+        printf("  author_id          : %d\n", c->author_id);
+        printf("  parent_comment_id  : %d\n", c->parent_comment_id);
+        printf("  content            : %s\n", c->content.buffer);
+        printf("  upvotes            : %d\n", c->upvotes);
+        printf("  downvotes          : %d\n", c->downvotes);
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
+
+void printAllSocial() {
+    printf("===== SOCIAL (FOLLOW) =====\n");
+    Node* p = listSocial;
+    int idx = 1;
+
+    while (p != NULL) {
+        Social* s = SOCIAL(p);
+
+        printf("Social #%d\n", idx);
+        printf("  follower_id  : %d\n", s->follower_id);
+        printf("  following_id : %d\n", s->following_id);
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
+
+void printAllSubgroddits() {
+    printf("===== SUBGRODDITS =====\n");
+    Node* p = listSubgroddit;
+    int idx = 1;
+
+    while (p != NULL) {
+        Subgroddit* s = SUBGRODDI(p);
+
+        printf("Subgroddit #%d\n", idx);
+        printf("  subgroddit_id : %d\n", s->subgroddit_id);
+        printf("  name          : %s\n", s->name.buffer);
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
+
+void printAllVoting() {
+    printf("===== VOTING =====\n");
+    Node* p = listVoting;
+    int idx = 1;
+
+    while (p != NULL) {
+        Voting* v = VOTING(p);
+
+        printf("Voting #%d\n", idx);
+        printf("  user_id     : %d\n", v->user_id);
+        printf("  target_type : %s\n", targetTypeToString(v->target_type));
+        printf("  target_id   : %d\n", v->target_id);
+        printf("  vote_type   : %s\n", voteTypeToString(v->vote_type));
+
+        printf("\n");
+        idx++;
+        p = p->next;
+    }
+}
 
 CommandInput takeCommmand() {
     CommandInput cmd;
@@ -176,7 +336,8 @@ CommandInput takeCommmand() {
     while (!EndWord && i < 255) {
         if (!pertama && i < 255) {
             cmd.data[i++] = ' ';
-        } else {
+        }
+        else {
             pertama = 0;
         }
 
@@ -192,7 +353,7 @@ CommandInput takeCommmand() {
     return cmd;
 }
 
-int parseInteger(CommandInput *cmd) {
+int parseInteger(CommandInput* cmd) {
     Word kata;
     kata.Length = 0;
 
@@ -226,7 +387,7 @@ int parseInteger(CommandInput *cmd) {
     }
 }
 
-void parseString(CommandInput *cmd, char hasil[NMax]) {
+void parseString(CommandInput* cmd, char hasil[NMax]) {
     Word kata;
     kata.Length = 0;
 
@@ -247,7 +408,7 @@ void parseString(CommandInput *cmd, char hasil[NMax]) {
         if (cmd->data[i] == '"') {
             i++;
         }
-    } 
+    }
     else {
         while (cmd->data[i] != '\0' && cmd->data[i] != ' ' && cmd->data[i] != '\t' && cmd->data[i] != ';' && kata.Length < NMax) {
             kata.TabWord[kata.Length++] = cmd->data[i];
@@ -260,8 +421,6 @@ void parseString(CommandInput *cmd, char hasil[NMax]) {
     WordToString(kata, hasil);
 }
 
-
-
 int main() {
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
@@ -272,7 +431,6 @@ int main() {
         printf(">>> ");
 
         CommandInput input = takeCommmand();
-        
 
         if (input.type == PERINTAH_REGISTER) {
             printf("do REGISTER\n");
@@ -345,7 +503,23 @@ int main() {
             SAVE();
         }
         else if (input.type == PERINTAH_LOAD) {
-            printf("do LOAD\n");
+            printf("Melakukan LOAD dari config/data_config...\n");
+
+            boolean ok = LOAD();
+
+            if (ok) {
+                printf("LOAD berhasil.\n\n");
+
+                printAllUsers();
+                printAllPosts();
+                printAllComments();
+                printAllVoting();
+                printAllSocial();
+                printAllSubgroddits();
+            }
+            else {
+                printf("LOAD gagal.\n");
+            }
         }
         else if (input.type == PERINTAH_SHOW_FEED) {
             printf("do SHOW_FEED\n");

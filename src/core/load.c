@@ -1,13 +1,36 @@
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "../adt/include-all.h"
 
-static void kataParseToCString(KataParse kata, char *hasil, int maxLength) {
+extern boolean loggedIn;
+
+int IDToInt(char* id) {
+    if (id == NULL) {
+        return -1;
+    }
+
+    int i = 0;
+    while (id[i] != '\0' && (id[i] < '0' || id[i] > '9')) {
+        i++;
+    }
+
+    int hasil = 0;
+    while (id[i] >= '0' && id[i] <= '9') {
+        hasil = hasil * 10 + (id[i] - '0');
+        i++;
+    }
+
+    return hasil;
+}
+
+static void kataParseToCString(KataParse kata, char* hasil, int maxLength) {
     int n;
 
     if (kata.length < maxLength - 1) {
         n = kata.length;
-    } else {
+    }
+    else {
         n = maxLength - 1;
     }
 
@@ -17,7 +40,7 @@ static void kataParseToCString(KataParse kata, char *hasil, int maxLength) {
     hasil[n] = '\0';
 }
 
-static void dataStringFromKataParse(Data_string *string, KataParse kata) {
+static void dataStringFromKataParse(Data_string* string, KataParse kata) {
     char temp[N_MAX];
     kataParseToCString(kata, temp, N_MAX);
     copy(string, temp);
@@ -27,7 +50,7 @@ static char* cStringHeapFromKataParse(KataParse kata) {
     char temp[N_MAX];
     kataParseToCString(kata, temp, N_MAX);
     size_t len = strlen(temp);
-    char *res = (char*) malloc(len + 1);
+    char* res = (char*) malloc(len + 1);
     if (res != NULL) {
         strcpy(res, temp);
     }
@@ -37,20 +60,37 @@ static char* cStringHeapFromKataParse(KataParse kata) {
 static TargetType parseTargetType(KataParse kata) {
     char temp[N_MAX];
     kataParseToCString(kata, temp, N_MAX);
-    if (string_strcmp(temp, "POST") == 0) {
+
+    int i = 0;
+    while (temp[i] == ' ' || temp[i] == '\t' || temp[i] == '\r' || temp[i] == '\n') {
+        i++;
+    }
+
+    if (temp[i] == 'P' || temp[i] == 'p') {
         return POST;
     }
-    return COMMENT;
+    else {
+        return COMMENT;
+    }
 }
 
 static VoteType parseVoteType(KataParse kata) {
     char temp[N_MAX];
     kataParseToCString(kata, temp, N_MAX);
-    if (string_strcmp(temp, "UPVOTE") == 0) {
+
+    int i = 0;
+    while (temp[i] == ' ' || temp[i] == '\t' || temp[i] == '\r' || temp[i] == '\n') {
+        i++;
+    }
+
+    if (temp[i] == 'U' || temp[i] == 'u') {
         return UPVOTE;
     }
-    return DOWNVOTE;
+    else {
+        return DOWNVOTE;
+    }
 }
+
 
 static void skipHeader(int jumlahKolom) {
     for (int i = 0; i < jumlahKolom && !endKataParse; i++) {
@@ -72,13 +112,18 @@ boolean loadComment(char* filename) {
     while (!endKataParse) {
         Comment temp;
 
-        temp.comment_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.comment_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        temp.post_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.post_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        temp.author_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.author_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         temp.parent_comment_id = kataToIntParse(currentKataParse);
@@ -93,13 +138,14 @@ boolean loadComment(char* filename) {
         temp.downvotes = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        Comment *hasil = (Comment*) malloc(sizeof(Comment));
+        Comment* hasil = (Comment*) malloc(sizeof(Comment));
         *hasil = temp;
         push_back(&listComment, hasil);
     }
 
     return true;
 }
+
 
 boolean loadSocial(char* filename) {
     STARTKATAPARSE(filename);
@@ -115,13 +161,17 @@ boolean loadSocial(char* filename) {
     while (!endKataParse) {
         Social temp;
 
-        temp.follower_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.follower_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        temp.following_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.following_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        Social *hasil = (Social*) malloc(sizeof(Social));
+        Social* hasil = (Social*) malloc(sizeof(Social));
         *hasil = temp;
         push_back(&listSocial, hasil);
     }
@@ -143,13 +193,16 @@ boolean loadSubgroddit(char* filename) {
     while (!endKataParse) {
         Subgroddit temp;
 
-        temp.subgroddit_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.subgroddit_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.name, currentKataParse);
         ADVKATAPARSE();
 
-        Subgroddit *hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
+        Subgroddit* hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
         *hasil = temp;
         push_back(&listSubgroddit, hasil);
     }
@@ -171,19 +224,23 @@ boolean loadVoting(char* filename) {
     while (!endKataParse) {
         Voting temp;
 
-        temp.user_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.user_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         temp.target_type = parseTargetType(currentKataParse);
         ADVKATAPARSE();
 
-        temp.target_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.target_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         temp.vote_type = parseVoteType(currentKataParse);
         ADVKATAPARSE();
 
-        Voting *hasil = (Voting*) malloc(sizeof(Voting));
+        Voting* hasil = (Voting*) malloc(sizeof(Voting));
         *hasil = temp;
         push_back(&listVoting, hasil);
     }
@@ -205,13 +262,18 @@ boolean loadPost(char* filename) {
     while (!endKataParse) {
         Post temp;
 
-        temp.post_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.post_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        temp.subgroddit_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.subgroddit_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
-        temp.author_id = kataToIntParse(currentKataParse);
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.author_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.title, currentKataParse);
@@ -229,7 +291,7 @@ boolean loadPost(char* filename) {
         temp.downvotes = kataToIntParse(currentKataParse);
         ADVKATAPARSE();
 
-        Post *hasil = (Post*) malloc(sizeof(Post));
+        Post* hasil = (Post*) malloc(sizeof(Post));
         *hasil = temp;
         push_back(&listPost, hasil);
     }
@@ -251,7 +313,10 @@ boolean loadUser(char* filename) {
     while (!endKataParse) {
         User temp;
 
-        temp.user_id = kataToIntParse(currentKataParse);
+        char idBuf[N_MAX];
+
+        kataParseToCString(currentKataParse, idBuf, N_MAX);
+        temp.user_id = IDToInt(idBuf);
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.username, currentKataParse);
@@ -271,7 +336,7 @@ boolean loadUser(char* filename) {
             temp.following[i] = NULL;
         }
 
-        User *hasil = (User*) malloc(sizeof(User));
+        User* hasil = (User*) malloc(sizeof(User));
         *hasil = temp;
         push_back(&listUser, hasil);
     }
@@ -279,16 +344,109 @@ boolean loadUser(char* filename) {
     return true;
 }
 
-boolean LOAD(char* foldername) {
-    (void)foldername;
+boolean LOAD() {
+    if (loggedIn) {
+        printf("Anda harus keluar terlebih dahulu untuk melakukan perintah ini.\n\n");
+        return false;
+    }
+
+    char namaFolder[256];
+    char folderPath[512];
+
+    char pathComment[600];
+    char pathSocial[600];
+    char pathSubgroddit[600];
+    char pathVoting[600];
+    char pathPost[600];
+    char pathUser[600];
+
+    printf("Masukkan nama folder yang hendak dimuat.\n");
+
+    STARTWORD(' ');
+
+    if (EndWord) {
+        printf("Input folder tidak valid.\n\n");
+        return false;
+    }
+
+    char temp[N_MAX];
+    temp[0] = '\0';
+
+    boolean first = true;
+
+    while (!EndWord) {
+        char kata[N_MAX];
+
+        WordToString(currentWord, kata);
+
+        if (first) {
+            string_concat(temp, sizeof(temp), kata);
+            first = false;
+        }
+        else {
+            string_concat(temp, sizeof(temp), " ");
+            string_concat(temp, sizeof(temp), kata);
+        }
+
+        ADVWORD(' ');
+    }
+
+    string_copyStringToString(namaFolder, sizeof(namaFolder), temp);
+
+    folderPath[0] = '\0';
+    string_concat(folderPath, sizeof(folderPath), "config/");
+    string_concat(folderPath, sizeof(folderPath), namaFolder);
+
+    struct stat st;
+    if (stat(folderPath, &st) == -1) {
+        printf("\nTidak ada folder yang dimaksud!\n\n");
+        return false;
+    }
+
+    printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
+    printf("Mohon tunggu...\n");
+    printf("1...\n");
+    printf("2...\n");
+    printf("3...\n\n");
+
+    pathComment[0] = '\0';
+    string_concat(pathComment, sizeof(pathComment), folderPath);
+    string_concat(pathComment, sizeof(pathComment), "/comment.csv");
+
+    pathSocial[0] = '\0';
+    string_concat(pathSocial, sizeof(pathSocial), folderPath);
+    string_concat(pathSocial, sizeof(pathSocial), "/social.csv");
+
+    pathSubgroddit[0] = '\0';
+    string_concat(pathSubgroddit, sizeof(pathSubgroddit), folderPath);
+    string_concat(pathSubgroddit, sizeof(pathSubgroddit), "/subgroddit.csv");
+
+    pathVoting[0] = '\0';
+    string_concat(pathVoting, sizeof(pathVoting), folderPath);
+    string_concat(pathVoting, sizeof(pathVoting), "/voting.csv");
+
+    pathPost[0] = '\0';
+    string_concat(pathPost, sizeof(pathPost), folderPath);
+    string_concat(pathPost, sizeof(pathPost), "/post.csv");
+
+    pathUser[0] = '\0';
+    string_concat(pathUser, sizeof(pathUser), folderPath);
+    string_concat(pathUser, sizeof(pathUser), "/user.csv");
 
     boolean success =
-        loadComment("config/data_config/comment.csv") &&
-        loadSocial("config/data_config/social.csv") &&
-        loadSubgroddit("config/data_config/subgroddit.csv") &&
-        loadVoting("config/data_config/voting.csv") &&
-        loadPost("config/data_config/post.csv") &&
-        loadUser("config/data_config/user.csv");
+        loadComment(pathComment) &&
+        loadSocial(pathSocial) &&
+        loadSubgroddit(pathSubgroddit) &&
+        loadVoting(pathVoting) &&
+        loadPost(pathPost) &&
+        loadUser(pathUser);
+
+    if (success) {
+        printf("Pemuatan selesai!\n\n");
+    }
+    else {
+        printf("Pemuatan gagal!\n\n");
+    }
 
     return success;
 }
