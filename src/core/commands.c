@@ -505,3 +505,156 @@ void handle_downvote_comment() {
     COMMENT(commentNode)->downvotes += 1;
     printf("Berhasil memberikan downvote pada comment [C%03d].\n", cID);
 }
+
+void handle_undo_vote_post(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    // Cari Post
+    List tempPost = listPost;
+    while( tempPost != NULL ){
+        if( POST(tempPost)->post_id == pID) break;
+        tempPost = tempPost->next;
+    }
+
+    if( tempPost == NULL ){
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == pID && VOTING(curr)->target_type == POST ) {
+            
+            found = true;
+            
+            // Kembalikan counter pada Post
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                POST(tempPost)->upvotes -= 1;
+            } else {
+                POST(tempPost)->downvotes -= 1;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            // Dealokasi memori
+            free(curr->info);
+            free(curr);
+            
+            printf("Vote pada post [P%03d] berhasil dibatalkan.\n", pID);
+            break; 
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada post [P%03d].\n", pID);
+    }
+}
+
+void handle_undo_vote_comment(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    // Cari Comment
+    List tempComment = listComment;
+    while( tempComment != NULL ){
+        if( COMMENT(tempComment)->comment_id == cID) break;
+        tempComment = tempComment->next;
+    }
+
+    if( tempComment == NULL ){
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == cID && VOTING(curr)->target_type == COMMENT ) {
+            
+            found = true;
+            
+            // Kembalikan counter pada Comment
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                COMMENT(tempComment)->upvotes -= 1;
+            } else { // DOWNVOTE
+                COMMENT(tempComment)->downvotes -= 1;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            free(curr->info);
+            free(curr);
+            
+            printf("Vote pada comment [C%03d] berhasil dibatalkan.\n", cID);
+            break;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada comment [C%03d].\n", cID);
+    }
+}
