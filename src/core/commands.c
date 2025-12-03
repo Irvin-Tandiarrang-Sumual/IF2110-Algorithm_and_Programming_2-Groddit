@@ -235,7 +235,7 @@ void handle_view_post() {
 
     if (!EndWord) {
         printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
-        printf("VIEW_POST [POST_ID]");
+        printf("VIEW_POST [POST_ID]\n");
         return;
     }
 

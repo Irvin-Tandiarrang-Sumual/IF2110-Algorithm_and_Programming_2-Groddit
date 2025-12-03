@@ -570,20 +570,10 @@ int main() {
             }
         }
         else if (IsWordEqual(currentWord, "SAVE")) {
-            if (!loggedIn) {
-                invalidFunction("Mohon lakukan login terlebih dahulu\n");
-            }
-            else {
-                SAVE();
-            }
+            SAVE();
         }
         else if (IsWordEqual(currentWord, "LOAD")) {
-            if (!loggedIn) {
-                invalidFunction("Mohon lakukan login terlebih dahulu\n");
-            }
-            else {
-                LOAD();
-            }
+            LOAD();
         }
         else if (IsWordEqual(currentWord, "SHOW_FEED")) {
             if (!loggedIn) {
