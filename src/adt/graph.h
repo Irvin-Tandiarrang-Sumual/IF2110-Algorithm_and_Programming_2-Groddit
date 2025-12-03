@@ -52,4 +52,25 @@ void trie_generate_suffix(TrieNode* t, List* l,char* pref);
 
 TrieNode* trie_search(Trie* t,char* c,TrieType type);
 
+// =================================== Heap =====================================================
+typedef int (*Comparator)(Post*, Post*);
+
+typedef struct Heap {
+    Post **data;
+    int count;
+    int capacity;
+} Heap;
+
+extern Heap heapPostAsc, heapPostDes;
+
+Heap* create_heap(int capacity);
+
+Post* top(Heap *h);
+
+void swap(Post **a, Post **b);
+
+void push(Heap *h, Post *p, Comparator cmp);
+
+Post* pop(Heap *h, Comparator cmp);
+
 #endif
