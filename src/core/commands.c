@@ -249,6 +249,32 @@ void handle_post() {
 
 }
 
+int cmp_post_new_incr(void* a, void* b) {
+    Post* A = (Post*)a;
+    Post* B = (Post*)b;
+    return string_strcmp(A->created_at.buffer, B->created_at.buffer);
+}
+
+int cmp_post_new_decr(void* a, void* b) {
+    return cmp_post_new_incr(b, a);
+}
+
+int cmp_post_hot_incr(void* a, void* b) {
+    Post* A = (Post*)a;
+    Post* B = (Post*)b;
+
+    int scoreA = A->upvotes - A->downvotes;
+    int scoreB = B->upvotes - B->downvotes;
+
+    return scoreA - scoreB;
+}
+
+int cmp_post_hot_decr(void* a, void* b) {
+    return cmp_post_hot_incr(b, a);
+}
+
+
+
 void handle_view_post() {
     // Command : VIEW_POST [POST_ID];
     if (!loggedIn) {
@@ -362,6 +388,168 @@ void handle_delete_post() {
         return;
     }
 }
+
+// ================================= SUBGRODDIT =================================
+void handle_create_subgroddit() {
+    if (EndWord) {
+        // Tidak ada nama setelah CREATE_SUBGRODDIT
+        invalidFunction("Nama Subgroddit tidak boleh kosong\n");
+        return;
+    }
+
+    ADVWORD(' ');  // baca NAME
+
+    if (EndWord) {
+        invalidFunction("Nama Subgroddit tidak boleh kosong\n");
+        return;
+    }
+
+    char name[NMax + 1];
+    WordToString(currentWord, name);
+
+    // Pastikan sudah habis sampai ';'
+    while (!EndWord) {
+        ADVWORD(' ');
+    }
+
+    // Validasi prefix "r/"
+    if (strncmp(name, "r/", 2) != 0) {
+        printf("Nama Subgroddit harus diawali dengan \"r/\".\n");
+        return;
+    }
+
+    // Cek apakah sudah ada
+    Subgroddit *existing = find_subgroddit_by_name(listSubgroddit, name);
+    if (existing != NULL) {
+        printf("Subgroddit %s sudah ada!\n", name);
+        printf("Gunakan nama lain untuk Subgroddit baru.\n");
+        return;
+    }
+
+    // Buat ID baru dan Subgroddit baru
+    int id = new_subgroddit_id();
+    Subgroddit *s = SubgrodditCreate(id, name);
+    push_back(&listSubgroddit, s);
+
+    printf("Subgroddit %s berhasil dibuat!\n", name);
+    printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
+}
+
+#include "algorithms.h"   // untuk list_sort
+
+void handle_view_subgroddit() {
+    Data_string subName, mode, order;
+
+    ADVWORD(' ');
+    if (EndWord) {
+        invalidFunction("Format perintah VIEW_SUBGRODDIT kurang argumen\n");
+        return;
+    }
+    string_copyStringToString(subName.buffer, MAX_SIZE, currentWord.TabWord);
+    subName.length = currentWord.Length;
+
+    ADVWORD(' ');
+    if (EndWord) {
+        invalidFunction("Format perintah VIEW_SUBGRODDIT kurang argumen\n");
+        return;
+    }
+    string_copyStringToString(mode.buffer, MAX_SIZE, currentWord.TabWord);
+    mode.length = currentWord.Length;
+
+    ADVWORD(' ');
+    if (EndWord) {
+        invalidFunction("Format perintah VIEW_SUBGRODDIT kurang argumen\n");
+        return;
+    }
+    string_copyStringToString(order.buffer, MAX_SIZE, currentWord.TabWord);
+    order.length = currentWord.Length;
+
+    while (!EndWord) {
+        ADVWORD(' ');
+    }
+
+    Subgroddit* SG = find_subgroddit_by_name(listSubgroddit, subName.buffer);
+    if (SG == NULL) {
+        printf("Subgroddit %s tidak ditemukan!\n", subName.buffer);
+        printf("Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n");
+
+        return;
+    }
+
+    // Validasi MODE
+    boolean sortHot, sortNew;
+    sortHot = sortNew = false;
+
+    if (strcmp(mode, "HOT") == 0) {
+        sortHot = true;
+    } else if (strcmp(mode, "NEW") == 0) {
+        sortNew = true;
+    } else {
+        printf("Mode %s tidak dikenali!\n", mode);
+        printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
+        return;
+    }
+
+    // Validasi ORDER
+    boolean incr, decr;
+    incr = decr = false;
+    if (strcmp(order, "INCR") == 0) {
+        incr = true;
+    } else if (strcmp(order, "DECR") == 0) {
+        decr = true;
+    } else {
+        printf("Urutan %s tidak dikenali!\n", order);
+        printf("Gunakan INCR atau DECR sebagai urutan yang valid.\n");
+        return;
+    }
+
+    List filtered = NULL;
+    Node* p = listPost;
+
+    while (p != NULL) {
+        Post* post = POST(p);
+        if (post->subgroddit_id == SG->subgroddit_id)
+            push_back(&filtered, post); // pointer ke post, tidak membuat salinan
+        p = p->next;
+    }
+    
+    int (*cmp)(void*, void*) = NULL;
+
+    if (string_strcmp(mode.buffer, "HOT") == 0) {
+        if (string_strcmp(order.buffer, "INCR") == 0) cmp = cmp_post_hot_incr;
+        else                                          cmp = cmp_post_hot_decr;
+    }
+    else { // NEW
+        if (string_strcmp(order.buffer, "INCR") == 0) cmp = cmp_post_new_incr;
+        else                                          cmp = cmp_post_new_decr;
+    }
+
+    list_sort(&filtered, cmp);
+
+    printf("══════════════════════════════════════\n");
+    printf("r/%s — %s %s\n", subName.buffer, mode.buffer, order.buffer);
+    printf("══════════════════════════════════════\n");
+
+    Node* q = filtered;
+    int idx = 1;
+
+    while (q != NULL) {
+        Post* post = POST(q);
+        printf("%d. [%d] %s (%d↑ %d↓)\n",
+            idx,
+            post->post_id,
+            post->title.buffer,
+            post->upvotes,
+            post->downvotes);
+        q = q->next;
+        idx++;
+    }
+
+    printf("══════════════════════════════════════\n");
+
+
+}
+
 // =================================== VOTING ===================================
 void handle_upvote_post() {
     if (!loggedIn) {

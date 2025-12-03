@@ -15,8 +15,10 @@ void copy(Data_string* result, const char* str) {
 
 int string_strcmp(char* a,char* b){
     while( *a != '\0' && *b != '\0' ){
-        if( a < b ) return -1;
-        if( a > b ) return 1;
+        if( *a < *b ) return -1;
+        if( *a > *b ) return 1;
+        a++;
+        b++;
     }
     if( *a == *b ) return 0;
     else if( *a == '\0' ) return -1;

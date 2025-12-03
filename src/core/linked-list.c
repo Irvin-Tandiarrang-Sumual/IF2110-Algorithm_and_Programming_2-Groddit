@@ -221,18 +221,6 @@ char* find_subgroddit_name_by_id(int subgroddit_id) {
     return "ERROR : [NOT FOUND SUBGGRODIT FOR THIS ID]";
 }
 
-int find_subgroddit_id_by_name(char* subgroddit_name) {
-    List list = listSubgroddit;
-    Address curr = list;
-    while (curr != NULL) {
-        if (string_strcmp(SUBGRODDI(curr)->name.buffer, subgroddit_name) == 0) {
-            return SUBGRODDI(curr)->subgroddit_id;
-        }
-    }
-    return -1; // not found
-    
-}
-
 char* find_user_username_by_id(int user_id) {
     List list = listUser; 
     Address curr = list;
@@ -244,6 +232,38 @@ char* find_user_username_by_id(int user_id) {
         curr = curr->next;
     }
     return "ERROR : [USER NOT FOUND]";
+}
+
+Subgroddit *find_subgroddit_by_name(List list, const char *name) {
+    List list = listSubgroddit;
+    Address curr = list;
+    while (curr != NULL) {
+        if (string_strcmp(SUBGRODDI(curr)->name.buffer, name) == 0) {
+            return SUBGRODDI(curr);
+        }
+        curr = curr->next;
+    }
+    return NULL;
+}
+
+Subgroddit *find_subgroddit_by_id(List list, int id) {
+    Node *p = list;
+    while (p != NULL) {
+        Subgroddit *s = SUBGRODDI(p);
+        if (s->subgroddit_id == id) {
+            return s;
+        }
+        p = p->next;
+    }
+    return NULL;
+}
+
+Data_string *find_subgroddit_name_by_id(List list, int id) {
+    Subgroddit *s = find_subgroddit_by_id(list, id);
+    if (s != NULL) {
+        return &s->name;
+    }
+    return NULL;
 }
 
 int new_post_id() {
@@ -262,6 +282,11 @@ int new_post_id() {
     }
     return maxId;
     
+}
+
+int new_subgroddit_id() {
+    subItr++;
+    return subItr;
 }
 
 void delete_related_votes(List *list, int targetID, TargetType type) {

@@ -40,7 +40,6 @@ typedef struct Subgroddit{
     Data_string name;
 } Subgroddit;
 
-
 // enumerator target type
 typedef enum {
     POST,
@@ -105,7 +104,9 @@ Comment createComment(int comment_id, int post_id, int author_id,
 Social createSocial(int follower_id, int following_id);
 
 /*Subgroddit Constructor*/
-Subgroddit createSubgroddit(int subgroddit_id, char* name);
+Subgroddit *createSubgroddit(int subgroddit_id, const char* name);
+
+void SubgrodditDestroy(Subgroddit *s);
 
 /*User Constructor*/
 User createUser(int user_id, char* username, char* password, int karma, 

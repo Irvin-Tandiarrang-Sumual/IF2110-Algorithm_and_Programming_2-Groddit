@@ -27,8 +27,8 @@ void handle_view_post();
 void handle_delete_post();
 
 // F06 - Subgroddit
-// void handle_create_subgroddit();
-// void handle_view_subgroddit();
+void handle_create_subgroddit();
+void handle_view_subgroddit();
 
 // F07 - Comment
 // void handle_comment();

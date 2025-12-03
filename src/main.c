@@ -99,10 +99,20 @@ CommandInput takeCommmand() {
         cmd.type = PERINTAH_DELETE_POST;
     }
     else if (IsWordEqual(currentWord, "CREATE_SUBGRODDIT")) {
-        cmd.type = PERINTAH_CREATE_SUBGRODDIT;
+        if (!loggedIn) {
+            invalidFunction("Mohon lakukan login terlebih dahulu\n");
+        }
+        else {
+            handle_create_subgroddit();
+        }
     }
     else if (IsWordEqual(currentWord, "VIEW_SUBGRODDIT")) {
-        cmd.type = PERINTAH_VIEW_SUBGRODDIT;
+        if (!loggedIn) {
+            invalidFunction("Mohon lakukan login terlebih dahulu\n");
+        }
+        else {
+            handle_view_subgroddit();
+        }
     }
     else if (IsWordEqual(currentWord, "COMMENT")) {
         cmd.type = PERINTAH_COMMENT;
