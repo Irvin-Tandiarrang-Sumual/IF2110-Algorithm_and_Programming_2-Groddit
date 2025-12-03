@@ -206,6 +206,36 @@ void print_comments_for_post(int post_id) {
     printf("\n");
 }
 
+boolean is_comment_exists(int post_id, int comment_id) {
+    List list = listComment;
+    Address curr = list;
+
+    while (curr != NULL) {
+        if (COMMENT(curr)->post_id == post_id && COMMENT(curr)->comment_id == comment_id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int new_comment_id() {
+    int maxId = 0;
+    List list = listComment;
+    Address curr = list;
+    if (list == NULL) {
+        return 1;
+    }
+
+    while (curr != NULL) {
+        if (COMMENT(curr)->comment_id > maxId) {
+            maxId = COMMENT(curr)->comment_id;
+        }
+        curr = curr->next;
+    }
+    return maxId + 1;
+    
+}
+
 char* find_subgroddit_name_by_id(int subgroddit_id) {
     List list = listSubgroddit;
     Address curr = list;
@@ -353,5 +383,62 @@ void delete_all_comments_by_post_id(List* list, int postID) {
         }
 
         curr = next;
+    }
+}
+
+void delete_comment_replies(int parent_id, int depth) {
+    if (listComment == NULL) {
+        printf("List Comment Kosong\n");
+        return;
+    }
+    Address curr = listComment;
+    Address prev = NULL;
+    while (curr != NULL) {
+        Address nextNode = curr->next;
+        if (COMMENT(curr)->parent_comment_id == parent_id) {
+            delete_comment_replies(COMMENT(curr)->comment_id, depth + 1);
+            // free
+            if (prev == NULL) {
+                listComment = nextNode;
+            } else {
+                prev->next = nextNode;
+            }
+            delete_related_votes(&listVoting, COMMENT(curr)->comment_id, COMMENT);
+            if (curr->info != NULL) {
+                free(curr->info);
+            }
+            free(curr);
+            curr = nextNode;
+
+        } else {
+            prev =curr;
+            curr = nextNode;
+        }
+    }
+}
+void delete_comment(Address commentNode) {
+    if (commentNode == NULL) {
+        printf("Tidak terdapat komentar\n");
+        return;
+    }
+    delete_comment_replies(COMMENT(commentNode)->comment_id, 1);
+    delete_related_votes(&listVoting, COMMENT(commentNode)->comment_id, COMMENT);
+    if (listComment == commentNode) {
+        listComment = commentNode->next;
+    } else {
+        Address p = listComment;
+        Address prev = NULL;
+        while (p != NULL && p != commentNode) {
+            prev = p;
+            p = p->next;
+        }
+        
+        if (prev != NULL && p == commentNode) {
+            prev->next = commentNode->next;
+        }
+    }
+
+    if (commentNode->info != NULL) {
+        free(commentNode->info);
     }
 }

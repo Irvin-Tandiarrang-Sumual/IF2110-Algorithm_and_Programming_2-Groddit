@@ -31,8 +31,8 @@ void handle_delete_post();
 // void handle_view_subgroddit();
 
 // F07 - Comment
-// void handle_comment();
-// void handle_delete_comment();
+void handle_comment();
+void handle_delete_comment();
 
 // F08 - Voting (NEW)
 void handle_upvote_post();

@@ -67,6 +67,10 @@ void print_comment_replies(int parentID, int level);
 
 void print_comments_for_post(int post_id);
 
+boolean is_comment_exists(int post_id, int comment_id);
+
+int new_comment_id();
+
 char* find_subgroddit_name_by_id(int subgroddit_id);
 
 int find_subgroddit_id_by_name(char* subgroddit_name); // not found = -1
@@ -80,4 +84,8 @@ void delete_post_by_id(List* list, int postID);
 void delete_all_comments_by_post_id(List* list, int postID);
 
 void delete_related_votes(List *list, int targetID, TargetType type);
+
+void delete_comment_replies(int parent_id, int depth);
+
+void delete_comment(Address commentNode);
 #endif

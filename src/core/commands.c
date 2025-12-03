@@ -382,6 +382,161 @@ void handle_delete_post() {
         return;
     }
 }
+
+// =================================== COMMENT (F-07) ===================================
+
+void handle_comment() {
+    // Command : COMMENT [POST_ID] [COMMENT_ID];
+    if (!loggedIn) {
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        return;
+    }
+
+    // Ambil post ID
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        return;
+    }
+    
+    // ambil comment id
+    Word parrentCommentID = currentWord;
+    int pcID = getIDVal(parrentCommentID); // calon parent comment id
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("DELETE_POST [POST_ID]\n");
+        return;
+    }
+
+    // cek apakah post dengan id terkait ada
+    // Cek dulu post dengan id tersebut ada atau engga
+    List postNode = listPost;
+    while (postNode != NULL) {
+        if (POST(postNode)->post_id == pID) break;
+        postNode = postNode->next;
+    }
+
+    // Post tidak ditemukan
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // kalo bukan -1, perlu cek dulu komennya ada atau engga
+    if (pcID != -1) {
+        // ga ada
+        if (!is_comment_exists(pID, pcID)) {
+            printf("Tidak terdapat comment dengan ID!%s\n", parrentCommentID.TabWord);
+            return;
+        }
+    }
+
+
+    printf("Masukkan isi komentar: ");
+    Data_string commentContent;
+    START();
+    InputToDataString(&commentContent);
+
+    // sisa masukkan ke list comment
+    Comment *newData = malloc(sizeof(Comment));
+    if (newData == NULL) {
+        printf("Error: gagal mengalokasikan memori untuk post.\n");
+        return;
+    }
+    *newData = createComment(new_comment_id(), pID, curUser->user_id, pcID, commentContent.buffer, 0, 0);
+    // pesan sukses
+    printf("Komentar berhasil ditambahkan ke post [P%03d].\n", pID);
+
+    push_back(&listPost, newData);
+
+}
+
+void handle_delete_comment() {
+    if (!loggedIn) {
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        return;
+    }
+
+    // Ambil post ID
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if (EndWord) {
+        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        return;
+    }
+    
+    // ambil comment id
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID); 
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("DELETE_POST [POST_ID]\n");
+        return;
+    }
+
+    // cek apakah post dengan id terkait ada
+    // Cek dulu post dengan id tersebut ada atau engga
+    List postNode = listPost;
+    while (postNode != NULL) {
+        if (POST(postNode)->post_id == pID) break;
+        postNode = postNode->next;
+    }
+
+    // Post tidak ditemukan
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // ambil komen yang mau dihapus
+    List commentNode = listComment;
+    while (commentNode != NULL) {
+        if (COMMENT(commentNode)->comment_id == cID) break;
+        commentNode = commentNode->next;
+    }
+    
+    // cek yang mo dihapus idnya bener ga
+    if (commentNode == NULL) {
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // cek pemiliknya atau bukan
+    if (COMMENT(commentNode)->author_id != curUser->user_id) {
+        printf("Anda tidak dapat menghapus comment yang dibuat pengguna lain");
+        return;
+    }
+
+    // langsung hapus
+    delete_comment(commentNode);
+    printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", cID);
+}
+
 // =================================== VOTING ===================================
 void handle_upvote_post() {
     if (!loggedIn) {
