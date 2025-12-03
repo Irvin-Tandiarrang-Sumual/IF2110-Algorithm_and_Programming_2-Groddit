@@ -805,3 +805,11 @@ void handle_following(){
 
     display_following(user);
 }
+
+void handle_friend_recommendation(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+    recommendation(curUser);
+}
