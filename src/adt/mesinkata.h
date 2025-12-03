@@ -57,4 +57,6 @@ void WordToString(Word W, char *s);
 
 void PrintWord(Word w);
 
+void InputToDataString(Data_string *output);
+// khusus ketika mau baca yang banyak ' ' nya
 #endif

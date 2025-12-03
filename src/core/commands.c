@@ -213,6 +213,45 @@ void handle_profile() {
 // =================================== POST (F5) =================================== //
 void handle_post() {
     // Command : POST;
+    if (!loggedIn) {
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    printf("Masukkan nama Subgroddit: ");
+    // cek di list subgroddit ada atau engga
+    Word subgrodditName = currentWord;
+    int subgroddit_id = find_subgroddit_id_by_name(subgrodditName.TabWord);
+    // -1 not found
+    if (subgroddit_id == -1) {
+        // kalo ga ada minta buat dulu
+        printf("Subgroddit %s belum ditemukan!\nGunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya\n", subgrodditName.TabWord);
+        return;
+    }
+
+    printf("Masukkan judul post: ");
+    Data_string postTitle;
+    START();
+    InputToDataString(&postTitle);
+
+    printf("Masukkan konten post: ");
+    Data_string postContent;
+    START();
+    InputToDataString(&postContent);
+
+    int postID = new_post_id();
+
+    // sisa masukkan ke list post
+    Post *newData = malloc(sizeof(Post));
+    if (newData == NULL) {
+        printf("Error: gagal mengalokasikan memori untuk post.");
+        return;
+    }
+    *newData = createPost(postID, subgroddit_id, curUser->user_id, postTitle.buffer,
+        postContent.buffer, make_created_at_string(), 0, 0);
+    
+    // pesan sukses
+    printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!", postID, subgrodditName.TabWord);
 
 }
 

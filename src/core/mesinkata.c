@@ -90,3 +90,24 @@ void PrintWord(Word W) {
         putchar(W.TabWord[i]);
     }
 }
+
+void InputToDataString(Data_string *output) {
+    output->length = 0;
+
+    while (currentChar !=  MARK) {
+        
+        if (currentChar == '\n' || currentChar == '\r') {
+            ADV();
+            continue;
+        }
+
+        if (output->length < MAX_SIZE - 1) {
+            output->buffer[output->length] = currentChar;
+            output->length++;
+        }
+
+        ADV();
+    }
+
+    output->buffer[output->length] = '\0';
+}

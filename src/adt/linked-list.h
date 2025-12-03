@@ -69,7 +69,11 @@ void print_comments_for_post(int post_id);
 
 char* find_subgroddit_name_by_id(int subgroddit_id);
 
+int find_subgroddit_id_by_name(char* subgroddit_name); // not found = -1
+
 char* find_user_username_by_id(int user_id);
+
+int new_post_id();
 
 void delete_post_by_id(List* list, int postID);
 
