@@ -873,3 +873,95 @@ void handle_search_post(){
     printf("Menampilkan hasil pencarian post dengan prefix '%s'...", w.TabWord);
     trie_advanced_search(&trie[2], w.TabWord, SUB);
 }
+
+
+// ======================= FEED ==============================
+int cmp_asc(const Data_string *a, const Data_string *b) {
+    return string_strcmp(a->buffer, b->buffer);
+}
+
+int cmp_des(const Data_string *a, const Data_string *b){
+    return -1*cmp_asc(a,b);
+}
+
+void handle_show_feed(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SHOW_FEED menerima 2 parameter!");
+        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        return;
+    }
+
+    Heap *h = NULL;
+    Comparator cmp;
+    if( string_strcmp(w.TabWord,"LATEST") == 0 ){
+        *h = heapPostAsc;
+        cmp = cmp_asc;
+    }
+    else if( string_strcmp(w.TabWord,"NEWEST") == 0 ){
+        *h = heapPostDes;
+        cmp = cmp_des;
+    }
+    else{
+        puts("Eror: Parameter kedua harus bernilai LATEST / NEWEST");
+        return;
+    }
+
+    ADVWORD(' ');
+    w = currentWord;
+    if( !IsAllDigit(w) ){
+        puts("Eror: [LIMIT] harus bertipe INTEGER");
+        return;
+    }
+    
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SHOW_FEED hanya menerima 2 parameter!");
+        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        return;
+    }
+
+    boolean temp;
+    int lim = WordToInt(w, &temp);
+    if( temp == false ){
+        puts("Eror: terjadi kesalahan saat memproses heap");
+        return;
+    }
+
+    if( lim > 1000 ){
+        puts("Eror: limit postingan adalah 1000");
+        return;
+    }
+
+    puts("═════════════════════════════════════════");
+
+    if( h == &heapPostAsc ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username);
+    else printf("Feed %s (sorted by NEWEST - latest first)\n", curUser->username);
+
+    puts("═════════════════════════════════════════");
+
+    Post* save[lim];
+    int cnt = 0;
+    while(lim > 0 && h->count > 0){
+        save[cnt] = top(h);
+        pop(h, cmp); 
+        lim--;
+        cnt++;
+        printf("%d. [P%03d] %s (%s) - oleh %s\n",
+            cnt,
+            save[cnt]->post_id, 
+            save[cnt]->title.buffer, 
+            save[cnt]->created_at.buffer, 
+            get_username_by_id(save[cnt]->author_id));
+    }
+
+    for(int i = 0 ; i < cnt ; i++){
+        push(h, save[i], cmp);
+    }
+}
