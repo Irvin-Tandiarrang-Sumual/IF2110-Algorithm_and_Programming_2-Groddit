@@ -221,6 +221,18 @@ char* find_subgroddit_name_by_id(int subgroddit_id) {
     return "ERROR : [NOT FOUND SUBGGRODIT FOR THIS ID]";
 }
 
+int find_subgroddit_id_by_name(char* subgroddit_name) {
+    List list = listSubgroddit;
+    Address curr = list;
+    while (curr != NULL) {
+        if (string_strcmp(SUBGRODDI(curr)->name.buffer, subgroddit_name) == 0) {
+            return SUBGRODDI(curr)->subgroddit_id;
+        }
+    }
+    return -1; // not found
+    
+}
+
 char* find_user_username_by_id(int user_id) {
     List list = listUser; 
     Address curr = list;
@@ -232,6 +244,24 @@ char* find_user_username_by_id(int user_id) {
         curr = curr->next;
     }
     return "ERROR : [USER NOT FOUND]";
+}
+
+int new_post_id() {
+    int maxId = 0;
+    List list = listPost;
+    Address curr = list;
+    if (list == NULL) {
+        return 1;
+    }
+
+    while (curr != NULL) {
+        if (POST(curr)->post_id > maxId) {
+            maxId = POST(curr)->post_id;
+        }
+        curr = curr->next;
+    }
+    return maxId;
+    
 }
 
 void delete_related_votes(List *list, int targetID, TargetType type) {
