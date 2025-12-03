@@ -388,6 +388,15 @@ boolean loggedIn = false;
 int userCount = 0;
 User *curUser = NULL;
 
+void invalidFunction(char* errorMsg) {
+    printf("%s", errorMsg);
+    while (!EndWord) {
+        ADVWORD(' ');
+    }
+}
+
+
+
 int main() {
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
@@ -417,85 +426,220 @@ int main() {
             running = false;
         }
         else if (IsWordEqual(currentWord, "PROFILE")) {
-            handle_profile();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_profile();
+            }
         }
         else if (IsWordEqual(currentWord, "POST")) {
-            handle_post();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_post();
+            }
         }
         else if (IsWordEqual(currentWord, "VIEW_POST")) {
-            handle_view_post();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_view_post();
+            }
         }
         else if (IsWordEqual(currentWord, "DELETE_POST")) {
-            handle_delete_post();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_delete_post();
+            }
         }
         else if (IsWordEqual(currentWord, "CREATE_SUBGRODDIT")) {
-            printf("do CREATE_SUBGRODDIT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do CREATE_SUBGRODDIT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "VIEW_SUBGRODDIT")) {
-            printf("do VIEW_SUBGRODDIT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do VIEW_SUBGRODDIT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "COMMENT")) {
-            printf("do COMMENT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do COMMENT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "DELETE_COMMENT")) {
-            printf("do DELETE_COMMENT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do DELETE_COMMENT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "UPVOTE_POST")) {
-            handle_upvote_post();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_upvote_post();
+            }
         }
         else if (IsWordEqual(currentWord, "DOWNVOTE_POST")) {
-            handle_downvote_post();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_downvote_post();
+            }
         }
         else if (IsWordEqual(currentWord, "UNDO_VOTE_POST")) {
-            printf("do UNDO_VOTE_POST\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do UNDO_VOTE_POST\n");
+            }
         }
         else if (IsWordEqual(currentWord, "UPVOTE_COMMENT")) {
-            handle_upvote_comment();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_upvote_comment();
+            }
         }
         else if (IsWordEqual(currentWord, "DOWNVOTE_COMMENT")) {
-            handle_downvote_comment();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                handle_downvote_comment();
+            }
         }
         else if (IsWordEqual(currentWord, "UNDO_VOTE_COMMENT")) {
-            printf("do UNDO_VOTE_COMMENT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do UNDO_VOTE_COMMENT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "FOLLOW")) {
-            printf("do FOLLOW\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do FOLLOW\n");
+            }
         }
         else if (IsWordEqual(currentWord, "UNFOLLOW")) {
-            printf("do UNFOLLOW\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do UNFOLLOW\n");
+            }
         }
         else if (IsWordEqual(currentWord, "FOLLOWERS")) {
-            printf("do FOLLOWERS\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do FOLLOWERS\n");
+            }
         }
         else if (IsWordEqual(currentWord, "FOLLOWING")) {
-            printf("do FOLLOWING\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do FOLLOWING\n");
+            }
         }
         else if (IsWordEqual(currentWord, "SAVE")) {
-            SAVE();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                SAVE();
+            }
         }
         else if (IsWordEqual(currentWord, "LOAD")) {
-            LOAD();
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                LOAD();
+            }
         }
         else if (IsWordEqual(currentWord, "SHOW_FEED")) {
-            printf("do SHOW_FEED\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do SHOW_FEED\n");
+            }
         }
         else if (IsWordEqual(currentWord, "TRENDING")) {
-            printf("do TRENDING\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do TRENDING\n");
+            }
         }
         else if (IsWordEqual(currentWord, "SEARCH_USER")) {
-            printf("do SEARCH_USER\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do SEARCH_USER\n");
+            }
         }
         else if (IsWordEqual(currentWord, "SEARCH_POST")) {
-            printf("do SEARCH_POST\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do SEARCH_POST\n");
+            }
         }
         else if (IsWordEqual(currentWord, "SEARCH_SUBGRODDIT")) {
-            printf("do SEARCH_SUBGRODDIT\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do SEARCH_SUBGRODDIT\n");
+            }
         }
         else if (IsWordEqual(currentWord, "FRIEND_RECOMMENDATION")) {
-            printf("do FRIEND_RECOMMENDATION\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do FRIEND_RECOMMENDATION\n");
+            }
         }
         else if (IsWordEqual(currentWord, "HELP")) {
-            printf("do HELP\n");
+            if (!loggedIn) {
+                invalidFunction("Mohon lakukan login terlebih dahulu\n");
+            }
+            else {
+                printf("do HELP\n");
+            }
         }
         else {
             printf("command invalid\n");

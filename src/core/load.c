@@ -339,6 +339,7 @@ boolean loadUser(char* filename) {
         User* hasil = (User*) malloc(sizeof(User));
         *hasil = temp;
         push_back(&listUser, hasil);
+        userCount++;
     }
 
     return true;
@@ -350,12 +351,7 @@ boolean LOAD() {
         return false;
     }
 
-    listComment = NULL;
-    listSocial = NULL;
-    listSubgroddit = NULL;
-    listVoting = NULL;
-    listPost = NULL;
-    listUser = NULL;
+
 
     char namaFolder[256];
     char folderPath[512];
@@ -439,6 +435,14 @@ boolean LOAD() {
     pathUser[0] = '\0';
     string_concat(pathUser, sizeof(pathUser), folderPath);
     string_concat(pathUser, sizeof(pathUser), "/user.csv");
+
+    listComment = NULL;
+    listSocial = NULL;
+    listSubgroddit = NULL;
+    listVoting = NULL;
+    listPost = NULL;
+    listUser = NULL;
+    userCount = 0;
 
     boolean success =
         loadComment(pathComment) &&

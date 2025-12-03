@@ -105,20 +105,24 @@ void handle_login() {
     // Terima input username
     puts("Masukkan username:");
     STARTWORD(' ');
-    ADVWORD(' ');
 
+    Word usernameInput = currentWord;
+
+    ADVWORD(' ');
     if (!EndWord) {
         printf("Error: Username tidak boleh ada spasi.\n");
-        while (!EndWord) ADVWORD(' ');
+        while (!EndWord) {
+            ADVWORD(' ');
+        }
         return;
     }
 
     // Cari user dalam list
     List t = listUser;
-    while (t != NULL && string_strcmp(USER(t)->username.buffer, currentWord.TabWord) != 0) {
+    while (t != NULL && string_strcmp(USER(t)->username.buffer, usernameInput.TabWord) != 0) {
         t = t->next;
     }
-    
+
     if (t == NULL) {
         puts("Eror: username tidak ditemukan!\n");
         return;
@@ -131,11 +135,13 @@ void handle_login() {
     if (string_strcmp(USER(t)->password.buffer, currentWord.TabWord) == 0) {
         puts("\nLogin berhasil, selamat datang di Groddit!\n");
         loggedIn = true;
-        curUser  = USER(t);
-    } else {
+        curUser = USER(t);
+    }
+    else {
         puts("\nPassword yang diinput salah!\n");
     }
 }
+
 
 void handle_logout() {
     // Handle kasus belum login
@@ -219,7 +225,7 @@ void handle_view_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("VIEW_POST [POST_ID]");
         return;
     }
@@ -228,7 +234,7 @@ void handle_view_post() {
     int  pID    = getIDVal(postID);
 
     if (!EndWord) {
-        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!");
+        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("VIEW_POST [POST_ID]");
         return;
     }

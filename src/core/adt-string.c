@@ -13,15 +13,29 @@ void copy(Data_string* result, const char* str) {
     result->length = i;
 }
 
-int string_strcmp(char* a,char* b){
-    while( *a != '\0' && *b != '\0' ){
-        if( a < b ) return -1;
-        if( a > b ) return 1;
+int string_strcmp(char* a, char* b) {
+    while (*a != '\0' && *b != '\0') {
+        if (*a < *b) {
+            return -1;
+        }
+        if (*a > *b) {
+            return 1;
+        }
+        a++;
+        b++;
     }
-    if( *a == *b ) return 0;
-    else if( *a == '\0' ) return -1;
-    else return 1;
+
+    if (*a == *b) {
+        return 0;
+    }
+    else if (*a == '\0') {
+        return -1;
+    }
+    else {
+        return 1;
+    }
 }
+
 
 // maxlength termasuk \0, jadi hitungnya len + 1
 void string_copyStringToString(char *hasil, int maxLength, const char *sumber) {

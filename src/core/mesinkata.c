@@ -48,6 +48,7 @@ void CopyWord(char blank){
         else
             break;
     }
+    currentWord.TabWord[currentWord.Length] = '\0';
 }
 
 boolean IsWordEqual(Word W, char *str) {
