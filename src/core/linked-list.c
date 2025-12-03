@@ -161,27 +161,24 @@ void print_post(int subgroddit_id, char* post_title, int author_id, char* create
     printf("%s\n\n", content);
     printf("Up: %d   Down: %d\n", upvotes, downvotes);
 }
-void print_comment_replies(int parentID, int level) {
+void print_comment_replies(int parent_id, int depth) {
     Address curr = listComment;
-    while ((curr!=NULL)) {
-        if (COMMENT(curr)->parent_comment_id == parentID) {
-            // indentasi
-            for (int i = 0; i < level; i++){
-                printf("   ");
-            }
+    while (curr != NULL) {
+        if (COMMENT(curr)->parent_comment_id == parent_id) {
+            for (int i = 0; i < depth; i++) printf("   ");
             printf("L-- [%d] (%s) %s\n", COMMENT(curr)->comment_id,
-                find_user_username_by_id(COMMENT(curr)->author_id), COMMENT(curr)->content.buffer);
-            printf("   Up: %d  Down: %d\n", COMMENT(curr)->upvotes, COMMENT(curr)->downvotes);
-            // indentasi
-            for (int i = 0; i < level; i++){
-                printf("   ");
-            }
-            print_comment_replies(COMMENT(curr)->comment_id, level + 1);
+                   find_user_username_by_id(COMMENT(curr)->author_id),
+                   COMMENT(curr)->content.buffer);
+
+            for (int i = 0; i < depth + 1; i++) printf("   ");
+            printf("Up: %d  Down: %d\n", COMMENT(curr)->upvotes, COMMENT(curr)->downvotes);
+
+            print_comment_replies(COMMENT(curr)->comment_id, depth + 1);
         }
         curr = curr->next;
     }
-    
 }
+
 
 void print_comments_for_post(int post_id) {
     List comments = listComment;
@@ -206,6 +203,7 @@ void print_comments_for_post(int post_id) {
         }
         curr = curr->next;
     }
+    printf("\n");
 }
 
 char* find_subgroddit_name_by_id(int subgroddit_id) {
@@ -228,6 +226,7 @@ int find_subgroddit_id_by_name(char* subgroddit_name) {
         if (string_strcmp(SUBGRODDI(curr)->name.buffer, subgroddit_name) == 0) {
             return SUBGRODDI(curr)->subgroddit_id;
         }
+        curr = curr->next;
     }
     return -1; // not found
     
@@ -260,7 +259,7 @@ int new_post_id() {
         }
         curr = curr->next;
     }
-    return maxId;
+    return maxId + 1;
     
 }
 
@@ -323,29 +322,36 @@ void delete_post_by_id(List* list, int postID) {
 }
 
 void delete_all_comments_by_post_id(List* list, int postID) {
-    if (*list == NULL) {
+    if (list == NULL || *list == NULL) {
         return;
     }
 
     Address curr = *list;
     Address prev = NULL;
-    Address temp;
+
     while (curr != NULL) {
+        Address next = curr->next;
+
         if (COMMENT(curr)->post_id == postID) {
-            temp = curr;
+            int comment_id = COMMENT(curr)->comment_id;
+
             if (prev == NULL) {
-                *list = curr->next;
-                curr = *list;
+                *list = next;
             } else {
-                prev->next = curr->next;
-                curr = curr->next;
+                prev->next = next;
             }
-            // hapus vote yang relate juga
-            delete_related_votes(&listVoting, COMMENT(curr)->comment_id, COMMENT);
-            free(temp);
+
+            delete_related_votes(&listVoting, comment_id, COMMENT);
+
+            if (curr->info != NULL) {
+                free(curr->info);
+            }
+            free(curr);
+
         } else {
             prev = curr;
-            curr = curr->next;
         }
+
+        curr = next;
     }
 }

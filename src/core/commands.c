@@ -219,8 +219,17 @@ void handle_post() {
     }
 
     printf("Masukkan nama Subgroddit: ");
+
+    STARTWORD(' ');
     // cek di list subgroddit ada atau engga
     Word subgrodditName = currentWord;
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error : command POST tidak menerima parameter!");
+        puts("POST");
+        return;
+    }
     int subgroddit_id = find_subgroddit_id_by_name(subgrodditName.TabWord);
     // -1 not found
     if (subgroddit_id == -1) {
@@ -244,14 +253,16 @@ void handle_post() {
     // sisa masukkan ke list post
     Post *newData = malloc(sizeof(Post));
     if (newData == NULL) {
-        printf("Error: gagal mengalokasikan memori untuk post.");
+        printf("Error: gagal mengalokasikan memori untuk post.\n");
         return;
     }
     *newData = createPost(postID, subgroddit_id, curUser->user_id, postTitle.buffer,
         postContent.buffer, make_created_at_string(), 0, 0);
     
     // pesan sukses
-    printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!", postID, subgrodditName.TabWord);
+    printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!\n", postID, subgrodditName.TabWord);
+
+    push_back(&listPost, newData);
 
 }
 
@@ -265,13 +276,14 @@ void handle_view_post() {
     ADVWORD(' ');
     if (EndWord) {
         printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
-        printf("VIEW_POST [POST_ID]");
+        printf("VIEW_POST [POST_ID]\n");
         return;
     }
 
     Word postID = currentWord;
     int  pID    = getIDVal(postID);
 
+    ADVWORD(' ');
     if (!EndWord) {
         printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("VIEW_POST [POST_ID]\n");
@@ -309,17 +321,19 @@ void handle_delete_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!");
-        printf("DELETE_POST [POST_ID]");
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("DELETE_POST [POST_ID]\n");
         return;
     }
 
     Word postID = currentWord;
     int  pID    = getIDVal(postID);
 
+    ADVWORD(' ');
+
     if (!EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!");
-        printf("DELETE_POST [POST_ID]");
+        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("DELETE_POST [POST_ID]\n");
         return;
     }
 
@@ -338,20 +352,20 @@ void handle_delete_post() {
 
     // Cek pemiliknya atau bukan
     // Post ditemukan dan post bukan milik user
-    if (POST(postNode)->author_id != curUser->uID) {
-        printf("Anda tidak dapat menghapus post yang diunggah orang lain");
+    if (POST(postNode)->author_id != curUser->user_id) {
+        printf("Anda tidak dapat menghapus post yang diunggah orang lain\n");
         return;
     }
 
     // Ditemukan dan milik current user
-    printf("Apakah Anda yakin ingin menghapus post [P%03d]\n\"%s\"?(Y/N)", 
+    printf("Apakah Anda yakin ingin menghapus post [P%03d]\n\"%s\"?(Y/N) ", 
         pID, POST(postNode)->content.buffer);
 
     // Konfirmasi Y/N
     STARTWORD(' '); // ni bener buat minta lagi(?)
     Word confimation = currentWord;
     if (string_strcmp(confimation.TabWord, "N") == 0 || string_strcmp(confimation.TabWord, "n") == 0 ) {
-        printf("Post tidak jadi dihapus");
+        printf("Post tidak jadi dihapus\n");
         return;
     } else if (string_strcmp(confimation.TabWord, "Y") == 0 || string_strcmp(confimation.TabWord, "y") == 0) {
         // Hapus post
@@ -361,10 +375,10 @@ void handle_delete_post() {
         delete_all_comments_by_post_id(&listComment, pID);
 
         // Pesan berhasil dihapus
-        printf("Post [P%03d] dan seluruh komentar terkait berhasil dihapus!", pID);
+        printf("Post [P%03d] dan seluruh komentar terkait berhasil dihapus!\n", pID);
         return;
     } else {
-        printf("Input Anda tidak valid, silahkan mulai delete dari awal");
+        printf("Input Anda tidak valid, silahkan mulai delete dari awal\n");
         return;
     }
 }
