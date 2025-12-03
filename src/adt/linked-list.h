@@ -60,4 +60,6 @@ void* pop_back_get_info(List* list) ;
 
 void list_print(List list);
 
+char* get_username_by_id(int target_id);
+
 #endif

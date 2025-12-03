@@ -150,3 +150,16 @@ void* pop_back_get_info(List* list) {
     
     return info_data;
 }
+
+char* get_username_by_id(int target_id) {
+    List p = listUser; 
+
+    while (p != NULL) {
+        User* currentUser = USER(p); 
+        if (currentUser->user_id == target_id) {
+            return currentUser->username.buffer; 
+        }
+        p = p->next; 
+    }
+    return "Unknown User"; 
+}
