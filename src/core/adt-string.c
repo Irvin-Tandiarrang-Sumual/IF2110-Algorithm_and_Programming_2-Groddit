@@ -1,4 +1,5 @@
 #include "../adt/adt-string.h"
+#include "../adt/mesinkata.h"
 
 void copy(Data_string* result, const char* str) {
     int i = 0;
@@ -46,4 +47,12 @@ void string_concat(char *hasil, int maxLength, const char *sumber) {
         j++;
     }
     hasil[i] = '\0';
+}
+
+int dataString_strcmp(Data_string a, Word b){
+    if( a.length != b.Length ) return 0;
+    for(int i = 0 ; i < a.length ; i++){
+        if( a.buffer[i] != b.TabWord[i] ) return 0;
+    }
+    return 1;
 }

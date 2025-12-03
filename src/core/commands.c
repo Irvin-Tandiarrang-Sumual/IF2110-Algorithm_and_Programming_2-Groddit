@@ -658,3 +658,150 @@ void handle_undo_vote_comment(){
         printf("Anda belum memberikan vote pada comment [C%03d].\n", cID);
     }
 }
+
+// ======================= SOCIAL ==============================
+void handle_follow(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOW menerima 1 parameter!");
+        puts("FOLLOW [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOW hanya menerima 1 parameter!");
+        puts("FOLLOW [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( dataString_strcmp(USER(temp)->username,w) == 0 ){
+            user = temp;
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    follow(curUser, user);
+}
+
+void handle_unfollow(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command UNFOLLOW menerima 1 parameter!");
+        puts("UNFOLLOW [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNFOLLOW hanya menerima 1 parameter!");
+        puts("UNFOLLOW [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( dataString_strcmp(USER(temp)->username,w) == 0 ){
+            user = temp;
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    unfollow(curUser, user);
+}
+
+void handle_follower(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOWERS menerima 1 parameter!");
+        puts("FOLLOWERS [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOWERS hanya menerima 1 parameter!");
+        puts("FOLLOWERS [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( dataString_strcmp(USER(temp)->username,w) == 0 ){
+            user = temp;
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    display_followers(user);
+}
+
+void handle_following(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOWING menerima 1 parameter!");
+        puts("FOLLOWING [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOWING hanya menerima 1 parameter!");
+        puts("FOLLOWING [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( dataString_strcmp(USER(temp)->username,w) == 0 ){
+            user = temp;
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    display_following(user);
+}
