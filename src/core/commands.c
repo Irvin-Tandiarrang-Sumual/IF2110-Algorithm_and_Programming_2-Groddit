@@ -813,3 +813,63 @@ void handle_friend_recommendation(){
     }
     recommendation(curUser);
 }
+
+void handle_search_user(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_USER menerima 1 parameter!");
+        puts("SEARCH_USER [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_USER hanya menerima 1 parameter!");
+        puts("SEARCH_USER [USERNAME]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian user dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[0], w.TabWord, NAME);
+}
+
+void handle_search_subgroddit(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_SUBGRODDIT menerima 1 parameter!");
+        puts("SEARCH_SUBGRODDIT [SUB]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_SUBGRODDIT hanya menerima 1 parameter!");
+        puts("SEARCH_SUBGRODDIT [SUB]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian subgroddit dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[1], w.TabWord, SUB);
+}
+
+void handle_search_post(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_POST menerima 1 parameter!");
+        puts("SEARCH_POST [POST]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_POST hanya menerima 1 parameter!");
+        puts("SEARCH_POST [POST]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian post dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[2], w.TabWord, SUB);
+}
