@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include "../adt/include-all.h"
+#include "../adt/security.h"
 
 #define USER_PREFIX "USER"
 #define POST_PREFIX "P"
@@ -489,12 +490,31 @@ boolean SAVE() {
         savePost(pathPost) &&
         saveUser(pathUser);
 
-    if (success) {
-        printf("Penyimpanan telah berhasil dilakukan!\n");
-    }
-    else {
+    if (!success) {
         printf("Penyimpanan gagal dilakukan!\n");
+        return false;
     }
 
-    return success;
+    if (!saveSecurityMetadata(namaFolder)) {
+        printf("Penyimpanan metadata keamanan gagal dilakukan!\n");
+        return false;
+    }
+
+    if (encryptEnabled) {
+        boolean berhasilEnkripsi = true;
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathComment);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSocial);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSubgroddit);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathVoting);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathPost);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathUser);
+
+        if (!berhasilEnkripsi) {
+            printf("Penyimpanan gagal saat proses enkripsi file!\n");
+            return false;
+        }
+    }
+
+    printf("Penyimpanan telah berhasil dilakukan!\n");
+    return true;
 }

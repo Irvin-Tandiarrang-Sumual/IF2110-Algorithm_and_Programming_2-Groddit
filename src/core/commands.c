@@ -3,6 +3,7 @@
 #include "../adt/mesinkata.h"
 #include "../adt/adt-string.h"
 #include "../adt/adt-sederhana.h"
+#include "../adt/security.h"
 #include <time.h>
 
 // helper: bikin string "YYYY-MM-DD HH:MM:SS" dari time_t
@@ -69,6 +70,16 @@ void handle_register() {
         return;
     }
 
+    char passwordFinal[64];
+
+    if (hashingEnabled) {
+        hashPasswordToString(currentWord.TabWord, passwordFinal, sizeof(passwordFinal));
+    } 
+    else {
+        string_copyStringToString(passwordFinal, sizeof(passwordFinal), currentWord.TabWord);
+    }
+
+
     // Successful register
     User *newUser = malloc(sizeof(User));
     if (newUser == NULL) {
@@ -132,7 +143,7 @@ void handle_login() {
     puts("Masukkan kata sandi:");
     STARTWORD('\n');
 
-    if (string_strcmp(USER(t)->password.buffer, currentWord.TabWord) == 0) {
+    if (verifyPassword(currentWord.TabWord, USER(t)->password.buffer, hashingEnabled)) {
         puts("\nLogin berhasil, selamat datang di Groddit!\n");
         loggedIn = true;
         curUser = USER(t);
@@ -838,3 +849,88 @@ void handle_downvote_comment() {
     COMMENT(commentNode)->downvotes += 1;
     printf("Berhasil memberikan downvote pada comment [C%03d].\n", cID);
 }
+
+
+// security
+
+void handle_enable_hashing() {
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Eror: command ENABLE_HASHING tidak menerima parameter!");
+        puts("ENABLE_HASHING");
+        while (!EndWord) ADVWORD(' ');
+        return;
+    }
+
+    if (hashingEnabled) {
+        printf("Fitur password hashing sudah aktif dan tidak dapat dinonaktifkan.\n");
+        return;
+    }
+
+    hashingEnabled = true;
+    printf("Fitur password hashing berhasil diaktifkan.\n");
+
+    Address curr = listUser;
+    int count = 0;
+
+    while (curr != NULL) {
+        User *u = USER(curr);
+
+        char hashed[64];
+
+        hashPasswordToString(u->password.buffer, hashed, sizeof(hashed));
+
+        copy(&u->password, hashed);
+
+        count++;
+        curr = curr->next;
+    }
+
+    printf("Konversi selesai! %d password telah di-hash.\n", count);
+}
+
+
+void handle_enable_encryption() {
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Eror: command ENABLE_ENCRYPTION tidak menerima parameter!");
+        puts("ENABLE_ENCRYPTION");
+        while (!EndWord) {
+            ADVWORD(' ');
+        }
+        return;
+    }
+
+    if (encryptEnabled) {
+        printf("Fitur enkripsi file sudah aktif.\n");
+    } 
+    else {
+        encryptEnabled = true;
+        printf("Fitur enkripsi file berhasil diaktifkan.\n");
+        printf("Penyimpanan berikutnya akan mengenkripsi berkas konfigurasi Groddit.\n");
+    }
+}
+
+void handle_disable_encryption() {
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Eror: command DISABLE_ENCRYPTION tidak menerima parameter!");
+        puts("DISABLE_ENCRYPTION");
+        while (!EndWord) {
+            ADVWORD(' ');
+        }
+        return;
+    }
+
+    if (!encryptEnabled) {
+        printf("Fitur enkripsi file sudah dalam keadaan nonaktif.\n");
+    } 
+    else {
+        encryptEnabled = false;
+        printf("Fitur enkripsi file berhasil dinonaktifkan.\n");
+        printf("Penyimpanan berikutnya akan menyimpan berkas dalam bentuk plaintext.\n");
+    }
+}
+

@@ -2,6 +2,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "../adt/include-all.h"
+#include "../adt/security.h"
 
 extern boolean loggedIn;
 
@@ -406,6 +407,11 @@ boolean LOAD() {
         return false;
     }
 
+    if (!loadSecurityMetadata(namaFolder)) {
+        printf("\nGagal load data keamanan\n\n");
+        return false;
+    }
+
     printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
     printf("Mohon tunggu...\n");
     printf("1...\n");
@@ -436,6 +442,21 @@ boolean LOAD() {
     string_concat(pathUser, sizeof(pathUser), folderPath);
     string_concat(pathUser, sizeof(pathUser), "/user.csv");
 
+    if (encryptEnabled) {
+        boolean berhasilDekripsi = true;
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathComment);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathSocial);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathSubgroddit);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathVoting);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathPost);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathUser);
+
+        if (!berhasilDekripsi) {
+            printf("Gagal dekripsi file\n\n");
+            return false;
+        }
+    }
+
     listComment = NULL;
     listSocial = NULL;
     listSubgroddit = NULL;
@@ -451,6 +472,20 @@ boolean LOAD() {
         loadVoting(pathVoting) &&
         loadPost(pathPost) &&
         loadUser(pathUser);
+
+    if (encryptEnabled) {
+        boolean berhasilEnkripsi = true;
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathComment);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSocial);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSubgroddit);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathVoting);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathPost);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathUser);
+
+        if (!berhasilEnkripsi) {
+            printf("Gagal enkripsi file\n\n");
+        }
+    }
 
     if (success) {
         printf("Pemuatan selesai!\n\n");

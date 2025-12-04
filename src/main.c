@@ -388,6 +388,9 @@ boolean loggedIn = false;
 int userCount = 0;
 User *curUser = NULL;
 
+boolean encryptEnabled = false;
+boolean hashingEnabled = false;
+
 void invalidFunction(char* errorMsg) {
     printf("%s", errorMsg);
     while (!EndWord) {
@@ -398,6 +401,8 @@ void invalidFunction(char* errorMsg) {
 
 
 int main() {
+    initSecurity();
+
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
 
@@ -630,6 +635,15 @@ int main() {
             else {
                 printf("do HELP\n");
             }
+        }
+        else if (IsWordEqual(currentWord, "ENABLE_HASHING")) {
+            handle_enable_hashing();
+        }
+        else if (IsWordEqual(currentWord, "ENABLE_ENCRYPTION")) {
+            handle_enable_encryption();
+        }
+        else if (IsWordEqual(currentWord, "DISABLE_ENCRYPTION")) {
+            handle_disable_encryption();
         }
         else {
             printf("command invalid\n");

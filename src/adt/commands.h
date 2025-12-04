@@ -40,6 +40,10 @@ void handle_downvote_post();
 void handle_upvote_comment();
 void handle_downvote_comment();
 
+// Bonus - Security
+void handle_enable_hashing();
+void handle_enable_encryption();
+void handle_disable_encryption();
 
 // ================= 3. DAFTAR COMMAND =================
 
