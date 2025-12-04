@@ -32,13 +32,13 @@ Social createSocial(int follower_id, int following_id) {
     return temp;
 }
 
-Subgroddit createSubgroddit(int subgroddit_id, const char* name) {
+Subgroddit* createSubgroddit(int subgroddit_id, const char* name) {
     Subgroddit *temp = (Subgroddit *) malloc(sizeof(Subgroddit));
     if (temp != NULL) {
         temp->subgroddit_id = subgroddit_id;
         copy(&temp->name, name);
     }
-    return *temp;
+    return temp;
 }
 
 void SubgrodditDestroy(Subgroddit *s) {
@@ -131,6 +131,10 @@ int getIDVal(Word word) {
     }
     if (len >= 3 && word.TabWord[len - 3] >= '0' && word.TabWord[len - 3] <= '9') {
         ret += 100 * (word.TabWord[len - 3] - '0');
+    }
+
+    if (len > 0 && word.TabWord[0] == '-') {
+        ret = -ret;
     }
 
     return ret;

@@ -206,6 +206,7 @@ boolean loadSubgroddit(char* filename) {
         Subgroddit* hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
         *hasil = temp;
         push_back(&listSubgroddit, hasil);
+        subItr++;
     }
 
     return true;

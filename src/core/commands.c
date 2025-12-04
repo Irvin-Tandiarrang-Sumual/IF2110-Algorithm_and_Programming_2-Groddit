@@ -4,7 +4,10 @@
 #include "../adt/adt-string.h"
 #include "../adt/adt-sederhana.h"
 #include "../adt/security.h"
+#include "../main.h"
+#include "../utils/algorithms.h"
 #include <time.h>
+
 
 // helper: bikin string "YYYY-MM-DD HH:MM:SS" dari time_t
 static char *make_created_at_string(void) {
@@ -497,7 +500,7 @@ void handle_comment() {
     // pesan sukses
     printf("Komentar berhasil ditambahkan ke post [P%03d].\n", pID);
 
-    push_back(&listPost, newData);
+    push_back(&listComment, newData);
 
 }
 
@@ -565,7 +568,7 @@ void handle_delete_comment() {
 
     // cek pemiliknya atau bukan
     if (COMMENT(commentNode)->author_id != curUser->user_id) {
-        printf("Anda tidak dapat menghapus comment yang dibuat pengguna lain");
+        printf("Anda tidak dapat menghapus comment yang dibuat pengguna lain\n");
         return;
     }
 
@@ -598,7 +601,7 @@ void handle_create_subgroddit() {
     }
 
     // Validasi prefix "r/"
-    if (strncmp(name, "r/", 2) != 0) {
+    if (name[0] != 'r' || name[1] != '/' || name[2] == '\0') {
         printf("Nama Subgroddit harus diawali dengan \"r/\".\n");
         return;
     }
@@ -613,7 +616,7 @@ void handle_create_subgroddit() {
 
     // Buat ID baru dan Subgroddit baru
     int id = new_subgroddit_id();
-    Subgroddit *s = SubgrodditCreate(id, name);
+    Subgroddit *s = createSubgroddit(id, name);
     push_back(&listSubgroddit, s);
 
     printf("Subgroddit %s berhasil dibuat!\n", name);
@@ -659,29 +662,16 @@ void handle_view_subgroddit() {
         return;
     }
 
-    // Validasi MODE
-    boolean sortHot, sortNew;
-    sortHot = sortNew = false;
+    if (string_strcmp(mode.buffer, "HOT") != 0 &&
+        string_strcmp(mode.buffer, "NEW") != 0) {
 
-    if (strcmp(mode, "HOT") == 0) {
-        sortHot = true;
-    } else if (strcmp(mode, "NEW") == 0) {
-        sortNew = true;
-    } else {
-        printf("Mode %s tidak dikenali!\n", mode);
+        printf("Mode %s tidak dikenali!\n", mode.buffer);
         printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
         return;
     }
 
-    // Validasi ORDER
-    boolean incr, decr;
-    incr = decr = false;
-    if (strcmp(order, "INCR") == 0) {
-        incr = true;
-    } else if (strcmp(order, "DECR") == 0) {
-        decr = true;
-    } else {
-        printf("Urutan %s tidak dikenali!\n", order);
+    if (string_strcmp(order.buffer, "INCR") != 0 && string_strcmp(order.buffer, "DECR") != 0) {
+        printf("Urutan %s tidak dikenali!\n", order.buffer);
         printf("Gunakan INCR atau DECR sebagai urutan yang valid.\n");
         return;
     }
@@ -699,12 +689,20 @@ void handle_view_subgroddit() {
     int (*cmp)(void*, void*) = NULL;
 
     if (string_strcmp(mode.buffer, "HOT") == 0) {
-        if (string_strcmp(order.buffer, "INCR") == 0) cmp = cmp_post_hot_incr;
-        else                                          cmp = cmp_post_hot_decr;
-    }
-    else { // NEW
-        if (string_strcmp(order.buffer, "INCR") == 0) cmp = cmp_post_new_incr;
-        else                                          cmp = cmp_post_new_decr;
+        if (string_strcmp(order.buffer, "INCR") == 0) {
+            cmp = cmp_post_hot_incr;
+        } 
+        else {
+            cmp = cmp_post_hot_decr;
+        }
+    } 
+    else {
+        if (string_strcmp(order.buffer, "INCR") == 0) {
+            cmp = cmp_post_new_incr;
+        } 
+        else {
+            cmp = cmp_post_new_decr;
+        }
     }
 
     list_sort(&filtered, cmp);
@@ -732,6 +730,7 @@ void handle_view_subgroddit() {
 
 
 }
+
 
 // =================================== VOTING ===================================
 void handle_upvote_post() {

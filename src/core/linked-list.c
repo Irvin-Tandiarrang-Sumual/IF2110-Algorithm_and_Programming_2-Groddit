@@ -214,6 +214,7 @@ boolean is_comment_exists(int post_id, int comment_id) {
         if (COMMENT(curr)->post_id == post_id && COMMENT(curr)->comment_id == comment_id) {
             return true;
         }
+        curr = curr->next;
     }
     return false;
 }
@@ -276,10 +277,10 @@ char* find_user_username_by_id(int user_id) {
 }
 
 Subgroddit *find_subgroddit_by_name(List list, const char *name) {
-    List list = listSubgroddit;
+    list = listSubgroddit;
     Address curr = list;
     while (curr != NULL) {
-        if (string_strcmp(SUBGRODDI(curr)->name.buffer, name) == 0) {
+        if (string_strcmp(SUBGRODDI(curr)->name.buffer, (char*)name) == 0) {
             return SUBGRODDI(curr);
         }
         curr = curr->next;
@@ -299,13 +300,13 @@ Subgroddit *find_subgroddit_by_id(List list, int id) {
     return NULL;
 }
 
-Data_string *find_subgroddit_name_by_id(List list, int id) {
-    Subgroddit *s = find_subgroddit_by_id(list, id);
-    if (s != NULL) {
-        return &s->name;
-    }
-    return NULL;
-}
+// Data_string *find_subgroddit_name_by_id(List list, int id) {
+//     Subgroddit *s = find_subgroddit_by_id(list, id);
+//     if (s != NULL) {
+//         return &s->name;
+//     }
+//     return NULL;
+// }
 
 int new_post_id() {
     int maxId = 0;
