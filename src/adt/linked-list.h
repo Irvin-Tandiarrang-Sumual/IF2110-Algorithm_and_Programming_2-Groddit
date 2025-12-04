@@ -75,9 +75,17 @@ char* find_subgroddit_name_by_id(int subgroddit_id);
 
 int find_subgroddit_id_by_name(char* subgroddit_name); // not found = -1
 
+Subgroddit *find_subgroddit_by_name(List list, const char *name);
+
+Subgroddit *find_subgroddit_by_id(List list, int id);
+
+Data_string *find_subgroddit_name_by_id(List list, int id);
+
 char* find_user_username_by_id(int user_id);
 
 int new_post_id();
+
+int new_subgroddit_id();
 
 void delete_post_by_id(List* list, int postID);
 

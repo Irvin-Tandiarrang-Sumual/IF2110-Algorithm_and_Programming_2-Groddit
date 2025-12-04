@@ -32,16 +32,19 @@ Social createSocial(int follower_id, int following_id) {
     return temp;
 }
 
-Subgroddit createSubgroddit(int subgroddit_id, char* name) {
-    Subgroddit temp;
-
-    temp.subgroddit_id = subgroddit_id;
-
-    if (name != NULL) {
-        copy(&temp.name, name);
+Subgroddit createSubgroddit(int subgroddit_id, const char* name) {
+    Subgroddit *temp = (Subgroddit *) malloc(sizeof(Subgroddit));
+    if (temp != NULL) {
+        temp->subgroddit_id = subgroddit_id;
+        copy(&temp->name, name);
     }
+    return *temp;
+}
 
-    return temp;
+void SubgrodditDestroy(Subgroddit *s) {
+    if (s != NULL) {
+        free(s);
+    }
 }
 
 User createUser(int user_id, char* username, char* password, int karma,

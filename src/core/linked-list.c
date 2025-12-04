@@ -275,6 +275,38 @@ char* find_user_username_by_id(int user_id) {
     return "ERROR : [USER NOT FOUND]";
 }
 
+Subgroddit *find_subgroddit_by_name(List list, const char *name) {
+    List list = listSubgroddit;
+    Address curr = list;
+    while (curr != NULL) {
+        if (string_strcmp(SUBGRODDI(curr)->name.buffer, name) == 0) {
+            return SUBGRODDI(curr);
+        }
+        curr = curr->next;
+    }
+    return NULL;
+}
+
+Subgroddit *find_subgroddit_by_id(List list, int id) {
+    Node *p = list;
+    while (p != NULL) {
+        Subgroddit *s = SUBGRODDI(p);
+        if (s->subgroddit_id == id) {
+            return s;
+        }
+        p = p->next;
+    }
+    return NULL;
+}
+
+Data_string *find_subgroddit_name_by_id(List list, int id) {
+    Subgroddit *s = find_subgroddit_by_id(list, id);
+    if (s != NULL) {
+        return &s->name;
+    }
+    return NULL;
+}
+
 int new_post_id() {
     int maxId = 0;
     List list = listPost;
@@ -291,6 +323,11 @@ int new_post_id() {
     }
     return maxId + 1;
     
+}
+
+int new_subgroddit_id() {
+    subItr++;
+    return subItr;
 }
 
 void delete_related_votes(List *list, int targetID, TargetType type) {
