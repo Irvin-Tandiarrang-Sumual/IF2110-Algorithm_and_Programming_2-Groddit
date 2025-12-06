@@ -31,6 +31,7 @@ void follow(User *user, User *other) {
 
     user->following[other->uID] = other;
     other->follower[user->uID] = user;
+    printf("Anda sekarang mengikuti %s.\n", other->username.buffer);
 }
 
 void unfollow(User *user, User *other) {
@@ -42,6 +43,7 @@ void unfollow(User *user, User *other) {
 
     user->following[other->uID] = NULL;
     other->follower[user->uID] = NULL;
+    printf("Anda berhenti mengikuti %s.\n", other->username.buffer);
 }
 
 void display_followers(User *user) {

@@ -338,6 +338,9 @@ boolean loadUser(char* filename) {
             temp.following[i] = NULL;
         }
 
+        /* ensure uID is initialized so array indexing by uID is valid */
+        temp.uID = temp.user_id;
+
         User* hasil = (User*) malloc(sizeof(User));
         *hasil = temp;
         push_back(&listUser, hasil);
@@ -345,6 +348,37 @@ boolean loadUser(char* filename) {
     }
 
     return true;
+}
+
+static User* findUserById(int id) {
+    List it = listUser;
+    while (it != NULL) {
+        User* u = USER(it);
+        if (u != NULL && u->user_id == id) {
+            return u;
+        }
+        it = it->next;
+    }
+    return NULL;
+}
+
+static void applySocialMappings() {
+    List s = listSocial;
+    while (s != NULL) {
+        Social* so = SOCIAL(s);
+        if (so != NULL) {
+            User* follower = findUserById(so->follower_id);
+            User* following = findUserById(so->following_id);
+            if (follower != NULL && following != NULL) {
+                /* guard bounds */
+                if (follower->uID >= 0 && follower->uID < MAXUSER && following->uID >= 0 && following->uID < MAXUSER) {
+                    follower->following[following->uID] = following;
+                    following->follower[follower->uID] = follower;
+                }
+            }
+        }
+        s = s->next;
+    }
 }
 
 boolean LOAD() {
@@ -479,6 +513,10 @@ boolean LOAD() {
         loadVoting(pathVoting) &&
         loadPost(pathPost) &&
         loadUser(pathUser);
+
+    if (success) {
+        applySocialMappings();
+    }
 
     if (encryptEnabled) {
         boolean berhasilEnkripsi = true;
