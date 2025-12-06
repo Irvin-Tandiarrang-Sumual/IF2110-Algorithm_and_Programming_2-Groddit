@@ -32,6 +32,7 @@ void invalidFunction(char* errorMsg) {
 
 int main() {
     initSecurity();
+    parseContentModerationConfig();
 
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");

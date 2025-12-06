@@ -7,6 +7,7 @@
 #include "../main.h"
 #include "../utils/algorithms.h"
 #include "../adt/linked-list.h"
+#include "../adt/content-moderation.h"
 #include <time.h>
 
 
@@ -253,15 +254,25 @@ void handle_post() {
         return;
     }
 
+    List bWord = NULL;
     printf("Masukkan judul post: ");
     Data_string postTitle;
     START();
     InputToDataString(&postTitle);
+    boolean cleanTitle = true;
+    cleanTitle = cleanTitle && verifyContent(&bWord, postTitle);
 
     printf("Masukkan konten post: ");
     Data_string postContent;
     START();
     InputToDataString(&postContent);
+    boolean cleanContent = true;
+    cleanContent = cleanContent && verifyContent(&bWord, postContent);
+
+    if (!(cleanContent && cleanTitle)) {
+        printModerated(bWord, "Post");
+        return;
+    }    
 
     int postID = new_post_id();
 
@@ -485,11 +496,19 @@ void handle_comment() {
         }
     }
 
-
+    List bWord = NULL;
+    boolean clean = true;
     printf("Masukkan isi komentar: ");
     Data_string commentContent;
     START();
     InputToDataString(&commentContent);
+    clean = clean && verifyContent(&bWord, commentContent);
+
+    if (!clean) {
+        printModerated(bWord, "Komentar");
+        return;
+    }
+
 
     // sisa masukkan ke list comment
     Comment *newData = malloc(sizeof(Comment));
