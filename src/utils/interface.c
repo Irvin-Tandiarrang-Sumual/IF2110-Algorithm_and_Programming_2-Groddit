@@ -1,10 +1,10 @@
 #include "interface.h"
 
-static void delay_ms(int ms) {
-    clock_t start = clock();
-    clock_t duration = (clock_t)((ms / 1000.0) * CLOCKS_PER_SEC);
-    while ((clock() - start) < duration);
-}
+// static void delay_ms(int ms) {
+//     clock_t start = clock();
+//     clock_t duration = (clock_t)((ms / 1000.0) * CLOCKS_PER_SEC);
+//     while ((clock() - start) < duration);
+// }
 
 void color(Color c) {
     switch (c) {

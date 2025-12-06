@@ -352,13 +352,13 @@ int main() {
                 printf("do HELP\n");
             }
         }
-        else if (IsWordEqual(currentWord, "ENABLE_HASHING")) {
+        else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
             handle_enable_hashing();
         }
-        else if (IsWordEqual(currentWord, "ENABLE_ENCRYPTION")) {
+        else if (IsWordEqualInsensitive(currentWord, "ENABLE_ENCRYPTION")) {
             handle_enable_encryption();
         }
-        else if (IsWordEqual(currentWord, "DISABLE_ENCRYPTION")) {
+        else if (IsWordEqualInsensitive(currentWord, "DISABLE_ENCRYPTION")) {
             handle_disable_encryption();
         }
         else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
