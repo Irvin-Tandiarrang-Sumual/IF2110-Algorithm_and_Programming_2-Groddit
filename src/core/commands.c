@@ -23,6 +23,11 @@ static char *make_created_at_string(void) {
     return buf;
 }
 
+int cmp_post_new_incr(void* a, void* b);
+int cmp_post_new_decr(void* a, void* b);
+int cmp_post_hot_incr(void* a, void* b);
+int cmp_post_hot_decr(void* a, void* b);
+
 // ======================================= F01 =======================================
 void handle_register() {
     if (loggedIn == true) {
@@ -213,15 +218,76 @@ void handle_profile() {
         printf("Account Created: (tidak diketahui)\n");
     }
  
-    if (curUser != NULL && curUser->following[USER(l)->uID]) {
-        puts("\nAnda mengikuti pengguna ini.\n");
-    } else {
-        puts("\nAnda tidak mengikuti pengguna ini.\n");
+    List userPosts = NULL;
+    Node *pp = listPost;
+    while (pp != NULL) {
+        if (POST(pp)->author_id == USER(l)->user_id) {
+            Post *pcopy = malloc(sizeof(Post));
+            if (pcopy != NULL) {
+                *pcopy = *POST(pp);
+                push_back(&userPosts, pcopy);
+            }
+        }
+        pp = pp->next;
     }
 
-    // TODO : Post terbaru
+    int postsCount = length(userPosts);
 
-    puts("---------------------");
+    int commentsCount = 0;
+    Address ccur = listComment;
+    while (ccur != NULL) {
+        if (COMMENT(ccur)->author_id == USER(l)->user_id) commentsCount++;
+        ccur = ccur->next;
+    }
+
+    int followersCount = 0, followingCount = 0;
+    for (int i = 0; i < MAXUSER; i++) {
+        if (USER(l)->follower[i] != NULL) followersCount++;
+        if (USER(l)->following[i] != NULL) followingCount++;
+    }
+
+    printf("Posts: %d\n", postsCount);
+    printf("Comments: %d\n", commentsCount);
+    printf("Followers: %d\n", followersCount);
+    printf("Following: %d\n", followingCount);
+
+    if (curUser != NULL && curUser->following[USER(l)->uID]) {
+        printf("\nAnda mengikuti pengguna ini.\n");
+    } else {
+        printf("\nAnda tidak mengikuti pengguna ini.\n");
+    }
+
+    // Tampilkan post terbaru milik user (menggunakan userPosts yang sudah dikumpulkan)
+    if (userPosts == NULL) {
+        printf("Post Terbaru:\nTidak ada post dari pengguna ini.\n");
+        return;
+    }
+
+    list_sort(&userPosts, cmp_post_new_decr);
+
+    printf("Post Terbaru:\n");
+    int idx = 1;
+    Node *qq = userPosts;
+    while (qq != NULL && idx <= 10) { 
+        Post *ppost = POST(qq);
+        printf("%d. [%s] %s (%d↑)\n", idx,
+               find_subgroddit_name_by_id(ppost->subgroddit_id),
+               ppost->title.buffer,
+               ppost->upvotes);
+        printf("posted: %s\n", ppost->created_at.buffer);
+        idx++;
+        qq = qq->next;
+    }
+    printf("---------------------\n");
+
+    Address cur = userPosts;
+    while (cur != NULL) {
+        Address next = cur->next;
+        if (cur->info != NULL) free(cur->info);
+        free(cur);
+        cur = next;
+    }
+
 }
 
 // =================================== POST (F5) =================================== //
