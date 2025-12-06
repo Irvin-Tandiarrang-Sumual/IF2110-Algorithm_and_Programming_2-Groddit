@@ -1,6 +1,8 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
+#include "adt-string.h"
+
 // ================= DEFINISI STRUKTUR =================
 typedef void (*CommandHandler)(void); 
 
@@ -39,12 +41,29 @@ void handle_upvote_post();
 void handle_downvote_post();
 void handle_upvote_comment();
 void handle_downvote_comment();
-
 // Bonus - Security
 void handle_enable_hashing();
 void handle_enable_encryption();
 void handle_disable_encryption();
 
+// ================= Baru ditambahin=======================================
+void handle_undo_vote_post();
+void handle_undo_vote_comment();
+
+// Social
+void handle_follow();
+void handle_unfollow();
+void handle_follower();
+void handle_following();
+void handle_friend_recommendation();
+void handle_search_user();
+void handle_search_subgroddit();
+void handle_search_post();
+
+// Feed
+int cmp_asc(const Data_string *a, const Data_string *b);
+int cmp_des(const Data_string *a, const Data_string *b);
+void handle_show_feed();
 // ================= 3. DAFTAR COMMAND =================
 
 // Update jumlah command

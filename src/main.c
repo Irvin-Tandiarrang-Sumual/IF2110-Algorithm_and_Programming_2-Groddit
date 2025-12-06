@@ -17,6 +17,8 @@ boolean hashingEnabled = false;
 
 int subItr = 0;
 
+Trie trie[3] = {0};
+
 void invalidFunction(char* errorMsg) {
     printf("%s", errorMsg);
     while (!EndWord) {
@@ -141,7 +143,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do UNDO_VOTE_POST\n");
+                handle_undo_vote_post();
             }
         }
         else if (IsWordEqual(currentWord, "UPVOTE_COMMENT")) {
@@ -165,7 +167,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do UNDO_VOTE_COMMENT\n");
+                handle_undo_vote_comment();
             }
         }
         else if (IsWordEqual(currentWord, "FOLLOW")) {

@@ -3,7 +3,7 @@
 
 #include "mesinkarakter.h"
 #include "boolean.h"
-
+#include "adt-string.h"
 #define NMax 255
 #define BLANK ' '
 

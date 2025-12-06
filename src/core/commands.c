@@ -6,6 +6,7 @@
 #include "../adt/security.h"
 #include "../main.h"
 #include "../utils/algorithms.h"
+#include "../adt/linked-list.h"
 #include <time.h>
 
 
@@ -855,6 +856,16 @@ void handle_upvote_post() {
                 POST(postNode)->downvotes -= 1;
                 POST(postNode)->upvotes   += 1;
                 VOTING(v)->vote_type       = UPVOTE;
+
+                Address p = listUser;
+                while (p != NULL) {
+                    if (USER(p)->user_id == POST(postNode)->author_id) {
+                        USER(p)->karma += 2;
+                        break;
+                    }
+                    p = p->next;
+                }
+
                 printf("Vote Anda pada post [P%03d] berhasil diubah menjadi upvote.\n",
                        VOTING(v)->target_id);
             }
@@ -872,6 +883,16 @@ void handle_upvote_post() {
     }
     *newData = createVoting(curUser->uID, POST, pID, UPVOTE);
     push_back(&listVoting, newData);
+
+    Address p = listUser;
+    while (p != NULL) {
+        if (USER(p)->user_id == POST(postNode)->author_id) {
+            USER(p)->karma++;
+            break;
+        }
+        p = p->next;
+    }
+
     printf("Berhasil memberikan upvote pada post [P%03d].\n", pID);
 }
 
@@ -931,6 +952,16 @@ void handle_downvote_post() {
                 POST(postNode)->downvotes += 1;
                 POST(postNode)->upvotes   -= 1;
                 VOTING(v)->vote_type       = DOWNVOTE;
+
+                Address p = listUser;
+                while (p != NULL) {
+                    if (USER(p)->user_id == POST(postNode)->author_id) {
+                        USER(p)->karma -= 2;
+                        break;
+                    }
+                    p = p->next;
+                }
+
                 printf("Vote Anda pada post [P%03d] berhasil diubah menjadi downvote.\n",
                        VOTING(v)->target_id);
             }
@@ -947,6 +978,16 @@ void handle_downvote_post() {
     *newData = createVoting(curUser->uID, POST, pID, DOWNVOTE);
     push_back(&listVoting, newData);
     POST(postNode)->downvotes += 1;
+
+    Address p = listUser;
+    while (p != NULL) {
+        if (USER(p)->user_id == POST(postNode)->author_id) {
+            USER(p)->karma--;
+            break;
+        }
+        p = p->next;
+    }
+
     printf("Berhasil memberikan downvote pada post [P%03d].\n", pID);
 }
 
@@ -1184,3 +1225,475 @@ void handle_disable_encryption() {
     }
 }
 
+void handle_undo_vote_post(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    // Cari Post
+    List tempPost = listPost;
+    while( tempPost != NULL ){
+        if( POST(tempPost)->post_id == pID) break;
+        tempPost = tempPost->next;
+    }
+
+    if( tempPost == NULL ){
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == pID && VOTING(curr)->target_type == POST ) {
+
+            found = true;
+
+            Address p = listUser;
+            while (p != NULL && USER(p)->user_id != POST(tempPost)->author_id) {
+                p = p->next;
+            }
+
+            // Kembalikan counter pada Post
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                POST(tempPost)->upvotes -= 1;
+                USER(p)->karma--;
+            } else {
+                POST(tempPost)->downvotes -= 1;
+                USER(p)->karma++;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            // Dealokasi memori
+            free(curr->info);
+            free(curr);
+
+            printf("Vote pada post [P%03d] berhasil dibatalkan.\n", pID);
+            break; 
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada post [P%03d].\n", pID);
+    }
+}
+
+void handle_undo_vote_comment(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    // Cari Comment
+    List tempComment = listComment;
+    while( tempComment != NULL ){
+        if( COMMENT(tempComment)->comment_id == cID) break;
+        tempComment = tempComment->next;
+    }
+
+    if( tempComment == NULL ){
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == cID && VOTING(curr)->target_type == COMMENT ) {
+
+            found = true;
+
+            // Kembalikan counter pada Comment
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                COMMENT(tempComment)->upvotes -= 1;
+            } else { // DOWNVOTE
+                COMMENT(tempComment)->downvotes -= 1;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            free(curr->info);
+            free(curr);
+
+            printf("Vote pada comment [C%03d] berhasil dibatalkan.\n", cID);
+            break;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada comment [C%03d].\n", cID);
+    }
+}
+
+// ======================= SOCIAL ==============================
+void handle_follow(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOW menerima 1 parameter!");
+        puts("FOLLOW [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOW hanya menerima 1 parameter!");
+        puts("FOLLOW [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( string_strcmp(USER(temp)->username.buffer,w.TabWord) == 0 ){
+            // WARN : changed user = temp to user = USER(temp)
+            user = USER(temp);
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    follow(curUser, user);
+}
+
+void handle_unfollow(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command UNFOLLOW menerima 1 parameter!");
+        puts("UNFOLLOW [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNFOLLOW hanya menerima 1 parameter!");
+        puts("UNFOLLOW [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( string_strcmp(USER(temp)->username.buffer,w.TabWord) == 0 ){
+            // WARN : changed user = temp to user = USER(temp)
+            user = USER(temp);
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    unfollow(curUser, user);
+}
+
+void handle_follower(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOWERS menerima 1 parameter!");
+        puts("FOLLOWERS [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOWERS hanya menerima 1 parameter!");
+        puts("FOLLOWERS [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( string_strcmp(USER(temp)->username.buffer,w.TabWord) == 0 ){
+            // WARN : changed user = temp to user = USER(temp)
+            user = USER(temp);
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    display_followers(user);
+}
+
+void handle_following(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command FOLLOWING menerima 1 parameter!");
+        puts("FOLLOWING [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command FOLLOWING hanya menerima 1 parameter!");
+        puts("FOLLOWING [USERNAME]");
+        return;
+    }
+
+    List temp = listUser;
+    User* user = NULL;
+    while( temp != NULL ){
+        if( string_strcmp(USER(temp)->username.buffer,w.TabWord) == 0 ){
+            // WARN : changed user = temp to user = USER(temp)
+            user = USER(temp);
+            break;
+        }
+        temp = temp->next;
+    }
+
+    if( user == NULL ){
+        printf("Tidak ada user dengan username : %s\n", w.TabWord);
+        return;
+    }
+
+    display_following(user);
+}
+
+void handle_friend_recommendation(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+    recommendation(curUser);
+}
+
+void handle_search_user(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_USER menerima 1 parameter!");
+        puts("SEARCH_USER [USERNAME]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_USER hanya menerima 1 parameter!");
+        puts("SEARCH_USER [USERNAME]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian user dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[0], w.TabWord, NAME);
+}
+
+void handle_search_subgroddit(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_SUBGRODDIT menerima 1 parameter!");
+        puts("SEARCH_SUBGRODDIT [SUB]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_SUBGRODDIT hanya menerima 1 parameter!");
+        puts("SEARCH_SUBGRODDIT [SUB]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian subgroddit dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[1], w.TabWord, SUB);
+}
+
+void handle_search_post(){
+    ADVWORD(' ');
+    Word w = currentWord;
+    if( EndWord ){
+        puts("Eror: command SEARCH_POST menerima 1 parameter!");
+        puts("SEARCH_POST [POST]");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command SEARCH_POST hanya menerima 1 parameter!");
+        puts("SEARCH_POST [POST]");
+        return;
+    }
+
+    printf("Menampilkan hasil pencarian post dengan prefix '%s'...", w.TabWord);
+    trie_advanced_search(&trie[2], w.TabWord, SUB);
+}
+
+
+// ======================= FEED ==============================
+// WARN : made into char*
+int cmp_asc(const Data_string *a, const Data_string *b) {
+    return string_strcmp((char*)a->buffer, (char*)b->buffer);
+}
+
+int cmp_des(const Data_string *a, const Data_string *b){
+    return -1*cmp_asc(a,b);
+}
+
+// WARN : commented out
+// void handle_show_feed(){
+//     if( !loggedIn ){
+//         printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+//         return;
+//     }
+
+//     ADVWORD(' ');
+//     Word w = currentWord;
+//     if( EndWord ){
+//         puts("Eror: command SHOW_FEED menerima 2 parameter!");
+//         puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+//         return;
+//     }
+
+//     Heap *h = NULL;
+//     Comparator cmp;
+//     if( string_strcmp(w.TabWord,"LATEST") == 0 ){
+//         *h = heapPostAsc;
+//         cmp = cmp_asc;
+//     }
+//     else if( string_strcmp(w.TabWord,"NEWEST") == 0 ){
+//         *h = heapPostDes;
+//         cmp = cmp_des;
+//     }
+//     else{
+//         puts("Eror: Parameter kedua harus bernilai LATEST / NEWEST");
+//         return;
+//     }
+
+//     ADVWORD(' ');
+//     w = currentWord;
+//     if( !IsAllDigit(w) ){
+//         puts("Eror: [LIMIT] harus bertipe INTEGER");
+//         return;
+//     }
+
+//     ADVWORD(' ');
+//     if( !EndWord ){
+//         puts("Eror: command SHOW_FEED hanya menerima 2 parameter!");
+//         puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+//         return;
+//     }
+
+//     boolean temp;
+//     int lim = WordToInt(w, &temp);
+//     if( temp == false ){
+//         puts("Eror: terjadi kesalahan saat memproses heap");
+//         return;
+//     }
+
+//     if( lim > 1000 ){
+//         puts("Eror: limit postingan adalah 1000");
+//         return;
+//     }
+
+//     puts("═════════════════════════════════════════");
+
+//     if( h == &heapPostAsc ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username.buffer);
+//     else printf("Feed %s (sorted by NEWEST - latest first)\n", curUser->username.buffer);
+
+//     puts("═════════════════════════════════════════");
+
+//     Post* save[lim];
+//     int cnt = 0;
+//     while(lim > 0 && h->count > 0){
+//         save[cnt] = top(h);
+//         pop(h, cmp); 
+//         lim--;
+//         cnt++;
+//         printf("%d. [P%03d] %s (%s) - oleh %s\n",
+//             cnt,
+//             save[cnt]->post_id, 
+//             save[cnt]->title.buffer, 
+//             save[cnt]->created_at.buffer, 
+//             find_user_username_by_id(save[cnt]->author_id));
+//     }
+
+//     for(int i = 0 ; i < cnt ; i++){
+//         push(h, save[i], cmp);
+//     }
+// }
