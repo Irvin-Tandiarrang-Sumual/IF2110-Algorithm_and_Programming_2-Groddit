@@ -369,8 +369,8 @@ void handle_post() {
 
     push_back(&listPost, newData);
     trie_insert(trie[POSTS].root, postContent.buffer, subgrodditName.TabWord);
-    push(heapPostDes, newData, cmp_post_new_incr);
-    push(heapPostAsc, newData, cmp_post_new_decr);
+    push(heapPostDes, newData, (Comparator)cmp_post_new_incr);
+    push(heapPostAsc, newData, (Comparator)cmp_post_new_decr);
 }
 
 int cmp_post_new_incr(void* a, void* b) {
@@ -792,7 +792,7 @@ void handle_view_subgroddit() {
 
     if (string_strcmp(mode.buffer, "HOT") == 0) {
         if (string_strcmp(order.buffer, "INCR") == 0) {
-            cmp = cmp_post_hot_incr;
+            cmp =cmp_post_hot_incr;
         } 
         else {
             cmp = cmp_post_hot_decr;
@@ -1897,11 +1897,11 @@ void handle_show_feed(){
 
     if( string_strcmp(w.TabWord,"LATEST") == 0 ){
         h = heapPostDes; 
-        cmp = cmp_post_new_incr; 
+        cmp = (Comparator) cmp_post_new_incr; 
     }
     else if( string_strcmp(w.TabWord,"NEWEST") == 0 ){
         h = heapPostAsc;
-        cmp = cmp_post_new_decr;
+        cmp = (Comparator) cmp_post_new_decr;
     }
     else{
         puts("Eror: Parameter kedua harus bernilai LATEST / NEWEST");
@@ -1951,7 +1951,7 @@ void handle_show_feed(){
         Post* p = top(h);
         pop(h, cmp);
         tempArr[tempCount++] = p;
-        if( curUser->following[p->author_id] == 1 ) {
+        if( curUser->following[p->author_id] != NULL ) {
             printCount++;
             char* authorName = get_username_by_id(p->author_id);
             printf("%d. [P%03d] %s (%s) - oleh %s\n",
