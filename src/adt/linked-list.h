@@ -96,4 +96,6 @@ void delete_related_votes(List *list, int targetID, TargetType type);
 void delete_comment_replies(int parent_id, int depth);
 
 void delete_comment(Address commentNode);
+
+char* get_username_by_id(int target_id);
 #endif

@@ -172,4 +172,6 @@ int getIDVal(Word word);
 //     return;
 // }
 
+time_t parse_date(char* date_str);
+
 #endif

@@ -1568,7 +1568,6 @@ int cmp_des(const Data_string *a, const Data_string *b){
     return -1*cmp_asc(a,b);
 }
 
-// WARN : commented out
 // void handle_show_feed(){
 //     if( !loggedIn ){
 //         printf("Anda belum login! Silahkan login terlebih dahulu.\n");
@@ -1633,20 +1632,287 @@ int cmp_des(const Data_string *a, const Data_string *b){
 
 //     Post* save[lim];
 //     int cnt = 0;
-//     while(lim > 0 && h->count > 0){
+//     while(lim > 0 && h->count > 0 && cnt < 5){
 //         save[cnt] = top(h);
 //         pop(h, cmp); 
 //         lim--;
+//         if( curUser->following[save[cnt]->author_id] == 0 ) continue;
 //         cnt++;
 //         printf("%d. [P%03d] %s (%s) - oleh %s\n",
 //             cnt,
 //             save[cnt]->post_id, 
 //             save[cnt]->title.buffer, 
 //             save[cnt]->created_at.buffer, 
-//             find_user_username_by_id(save[cnt]->author_id));
+//             get_username_by_id(save[cnt]->author_id));
 //     }
 
 //     for(int i = 0 ; i < cnt ; i++){
 //         push(h, save[i], cmp);
 //     }
 // }
+
+// =========================== TRENDING ================================
+// ---------------------------  Helper  --------------------------------
+
+typedef struct {
+    char word[100]; 
+    int count;  
+} PairCnt;
+
+void process_text(char* text,List* l) {
+    if (text == NULL) return;
+
+    char buffer[100];
+    int buf_idx = 0;
+    int i = 0;
+
+    // Loop sampai akhir string
+    while (text[i] != '\0') {
+        char c = text[i];
+
+        // Jika alphanumeric, masukkan ke buffer
+        if (string_isalnum(c)) {
+            if (buf_idx < 99) { 
+                buffer[buf_idx++] = string_toLower(c); // Lowercase
+            }
+        } 
+        // Jika pemisah (spasi, tanda baca, dll)
+        else {
+            if (buf_idx > 0) {
+                buffer[buf_idx] = '\0';
+
+                List tl = *l;
+                while(tl != NULL){
+                    if (string_strcmp(((PairCnt*)(tl->info))->word, buffer) == 0) {
+                        ((PairCnt*)(tl->info))->count = ((PairCnt*)(tl->info))->count + 1; // Holy disgusting code 
+                        break;
+                    }
+                    tl = tl->next;
+                }
+
+                // Masukkan ke list
+                if( tl == NULL ){
+                    PairCnt* newWord = malloc(sizeof(PairCnt));
+                    string_copyStringToString(newWord->word, buf_idx, buffer);
+                    newWord->count = 1;
+                    push_back(l, newWord);
+                    buf_idx = 0;
+                }
+            }
+        }
+        i++;
+    }
+
+    // Cek sisa buffer jika string berakhir tanpa tanda baca
+    if (buf_idx > 0) {
+        buffer[buf_idx] = '\0';
+
+        List tl = *l;
+        while(tl != NULL){
+            if (string_strcmp(((PairCnt*)(tl->info))->word, buffer) == 0) {
+                ((PairCnt*)(tl->info))->count = ((PairCnt*)(tl->info))->count + 1; // Holy disgusting code 
+                break;
+            }
+            tl = tl->next;
+        }
+
+        // Masukkan ke list
+        if( tl == NULL ){
+            PairCnt* newWord = malloc(sizeof(PairCnt));
+            string_copyStringToString(newWord->word, buf_idx, buffer);
+            newWord->count = 1;
+            push_back(l, newWord);
+            buf_idx = 0;
+        }
+    }
+}  
+
+int compare_descending(void* a, void* b) {
+    PairCnt* p1 = (PairCnt*)a;
+    PairCnt* p2 = (PairCnt*)b;
+    return p2->count - p1->count;
+}
+
+//=======================================================================
+void handle_trending(List listSubgroddit, List listPost) {
+    Word subgroddit_name;
+    int duration_val;
+    Word unit;
+
+    ADVWORD(' ');
+    if (EndWord) {
+        puts("Error: command TRENDING memerlukan tiga parameter");
+        puts("TRENDING <subgroddit> <waktu> <hour/minute/second>");
+        return;
+    }
+    subgroddit_name = currentWord;
+
+    ADVWORD(' ');
+    if (EndWord) {
+        puts("Error: command TRENDING memerlukan tiga parameter");
+        puts("TRENDING <subgroddit> <waktu> <hour/minute/second>");
+        return;
+    }
+    if( IsAllDigit(currentWord) == 0 ) {
+        puts("Error: command TRENDING memerlukan tiga parameter");
+        puts("TRENDING <subgroddit> <waktu> <hour/minute/second>");
+        return;
+    }
+    boolean tumbal;
+    duration_val = WordToInt(currentWord, &tumbal);
+
+    ADVWORD(' ');
+    unit = currentWord;
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error: command TRENDING hanya memerlukan tiga parameter");
+        puts("TRENDING <subgroddit> <waktu> <hour/minute/second>");
+        return;
+    }
+
+    // ---  Validasi Subgroddit ---
+    int target_sub_id = -1;
+    Address p = listSubgroddit;
+    while (p != NULL) {
+        if (string_strcmp(SUBGRODDI(p)->name.buffer, subgroddit_name.TabWord) == 0) {
+            target_sub_id = SUBGRODDI(p)->subgroddit_id;
+            break;
+        }
+        p = p->next;
+    }
+
+    if (target_sub_id == -1) {
+        printf("Subgroddit %s belum ditemukan!\n", subgroddit_name.TabWord);
+        puts("Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.");
+        return;
+    }
+
+    // Cutoff
+    time_t current_time = time(NULL);
+    double seconds_offset = 0;
+
+    // Cek substring
+    int is_hour = 0, is_minute = 0, is_second = 0;
+    if ( string_strcmp(unit.TabWord, "hour") == 0 ) seconds_offset = duration_val * 3600;
+    else if ( string_strcmp(unit.TabWord, "minute") == 0) seconds_offset = duration_val * 60;
+    else if( string_strcmp(unit.TabWord, "second") == 0 ) seconds_offset = duration_val;
+    else{
+        puts("Error: duration tidak valid");
+        puts("duration bernilai hours / minute / second");
+    }
+
+    time_t cutoff_time = current_time - (time_t)seconds_offset;
+
+    // ---  Proses Post ---
+    List listWord = NULL;
+    Address pPost = listPost;
+    while (pPost != NULL) {
+        Post* post = POST(pPost);
+        time_t post_time = parse_date(post->created_at.buffer);
+
+        // Filter: ID cocok dan Waktu masih dalam range
+        if (post->subgroddit_id == target_sub_id && difftime(post_time, cutoff_time) >= 0) {
+            process_text(post->title.buffer,&listWord);
+            process_text(post->content.buffer,&listWord);
+        }
+        pPost = pPost->next;
+    }
+
+    // --- 5. Sorting & Output ---
+    list_sort(&listWord, compare_descending);
+
+    printf("╔════════════════════════════════════════════════════╗\n");
+    printf("║                    TRENDING IN %-32s               ║\n", subgroddit_name.TabWord);
+    printf("╚════════════════════════════════════════════════════╝\n\n");
+
+    int len = length(listWord);
+    if ( len == 0) {
+        printf("\nTidak ada aktivitas trending.\n");
+        return;
+    }
+
+    int limit = (len < 5) ? len : 5;
+    List tList = listWord;
+    int i = 0;
+    while(limit > 0 && tList != NULL){
+        printf("%d. \"%-15s\" - %d mentions\n", i + 1, ((PairCnt*)(tList->info))->word, ((PairCnt*)(tList->info))->count);
+        tList = tList->next;
+        limit--;
+        i++;
+    }
+    printf("\n");
+
+    // ---  Hottest Topic  ---
+    char* top_keyword = ((PairCnt*)(listWord->info))->word;
+    char* hottest_title = "Unknown";
+
+    pPost = listPost;
+    while (pPost != NULL) {
+        Post* post = POST(pPost);
+        time_t post_time = parse_date(post->created_at.buffer);
+
+        if (post->subgroddit_id == target_sub_id && difftime(post_time, cutoff_time) >= 0) {
+            int found = 0;
+            char temp_buf[100];
+            int idx = 0;
+
+            // Scan title
+            int j = 0;
+            while(post->title.buffer[j] != '\0') {
+                char c = post->title.buffer[j];
+                if(string_isalnum(c)) {
+                    temp_buf[idx++] = string_toLower(c);
+                } else {
+                    if(idx > 0) {
+                        temp_buf[idx] = '\0';
+                        if(string_strcmp(temp_buf, top_keyword) == 0) { found = 1; break; }
+                        idx = 0;
+                    }
+                }
+                j++;
+            }
+            if(idx > 0 && !found) {
+                 temp_buf[idx] = '\0';
+                 if(string_strcmp(temp_buf, top_keyword) == 0) found = 1;
+            }
+
+            // If not found, scan content
+            if (!found) {
+                idx = 0; j = 0;
+                while(post->content.buffer[j] != '\0') {
+                    char c = post->content.buffer[j];
+                    if(string_isalnum(c)) {
+                        temp_buf[idx++] = string_toLower(c);
+                    } else {
+                        if(idx > 0) {
+                            temp_buf[idx] = '\0';
+                            if(string_strcmp(temp_buf, top_keyword) == 0) { found = 1; break; }
+                            idx = 0;
+                        }
+                    }
+                    j++;
+                }
+                if(idx > 0 && !found) {
+                     temp_buf[idx] = '\0';
+                     if(string_strcmp(temp_buf, top_keyword) == 0) found = 1;
+                }
+            }
+
+            // Found a related post
+            if (found) {
+                hottest_title = post->title.buffer;
+                break;
+            }
+        }
+        pPost = pPost->next;
+    }
+
+    printf("Hottest topic: \"%s\" in \"%s\"\n", top_keyword, hottest_title);
+    while (listWord != NULL) {
+        Address temp = listWord;
+        listWord = listWord->next;
+        free(temp->info); // Hapus struct PairCnt
+        free(temp);       // Hapus Node
+    }
+}

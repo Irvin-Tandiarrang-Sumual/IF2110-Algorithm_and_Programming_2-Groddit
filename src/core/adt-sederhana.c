@@ -139,3 +139,16 @@ int getIDVal(Word word) {
 
     return ret;
 }
+
+time_t parse_date(char* date_str) {
+    struct tm t = {0};
+
+    t.tm_year = (date_str[0] - '0') * 1000 + (date_str[1] - '0') * 100 + (date_str[2] - '0') * 10 + (date_str[3] - '0') - 1900;
+    t.tm_mon  = (date_str[5] - '0') * 10 + (date_str[6] - '0') - 1;
+    t.tm_mday = (date_str[8] - '0') * 10 + (date_str[9] - '0');
+    t.tm_hour = (date_str[11] - '0') * 10 + (date_str[12] - '0');
+    t.tm_min  = (date_str[14] - '0') * 10 + (date_str[15] - '0');
+    t.tm_sec  = (date_str[17] - '0') * 10 + (date_str[18] - '0');
+
+    return mktime(&t);
+}
