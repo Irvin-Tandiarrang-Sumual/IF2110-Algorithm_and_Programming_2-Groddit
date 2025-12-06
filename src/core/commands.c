@@ -42,7 +42,7 @@ void handle_register() {
     ADVWORD(' ');
     // Argumen berlebih
     if (!EndWord) {
-        puts("Eror: command REGISTER hanya menerima 1 parameter!");
+        puts("Error: command REGISTER hanya menerima 1 parameter!");
         return;
     }
 
@@ -90,7 +90,6 @@ void handle_register() {
         string_copyStringToString(passwordFinal, sizeof(passwordFinal), currentWord.TabWord);
     }
 
-
     // Successful register
     User *newUser = malloc(sizeof(User));
     if (newUser == NULL) {
@@ -106,7 +105,7 @@ void handle_register() {
     *newUser = createUser(
         userCount,                 // user_id (int)
         usernameInput.TabWord,     // username (char*) → Data_string di createUser
-        currentWord.TabWord,       // password (char*) → Data_string di createUser
+        passwordFinal,             // password (char*) → Data_string di createUser
         0,                         // karma awal
         created_at                 // char* created_at (User.created_at)
     );
@@ -116,6 +115,7 @@ void handle_register() {
            "Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n",
            usernameInput.TabWord);
 }
+
 
 void handle_login() {
     // Handle kasus jika sudah login
@@ -127,7 +127,7 @@ void handle_login() {
     ADVWORD(' ');
     // Argumen berlebih
     if (!EndWord) {
-        puts("Eror: command LOGIN hanya menerima 1 parameter!");
+        puts("Error: command LOGIN hanya menerima 1 parameter!");
         return;
     }
 
@@ -153,7 +153,7 @@ void handle_login() {
     }
 
     if (t == NULL) {
-        puts("Eror: username tidak ditemukan!\n");
+        puts("Error: username tidak ditemukan!\n");
         return;
     }
 
@@ -179,6 +179,12 @@ void handle_logout() {
         return;
     }
 
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error: command LOGOUT tidak menerima parameter!");
+        return;
+    }
+
     // Logout
     curUser  = NULL;
     loggedIn = false;
@@ -186,6 +192,11 @@ void handle_logout() {
 }
 
 void handle_quit() {
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error: command QUIT tidak menerima parameter!");
+        return;
+    }
     puts("Anda telah keluar dari program Groddit.\n");
     exit(0);
 }
@@ -194,14 +205,14 @@ void handle_profile() {
     // Get input name
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command PROFILE memerlukan input username!");
+        puts("Error: command PROFILE memerlukan input username!");
         puts("PROFILE [USERNAME]");
         return;
     }
     Word name = currentWord;
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror : command PROFILE hanya menerima 1 parameter!");
+        puts("Error : command PROFILE hanya menerima 1 parameter!");
         puts("PROFILE [USERNAME]");
         return;   
     }
@@ -405,7 +416,7 @@ void handle_view_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("Error: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("VIEW_POST [POST_ID]\n");
         return;
     }
@@ -415,7 +426,7 @@ void handle_view_post() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        printf("Eror: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("Error: command VIEW_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("VIEW_POST [POST_ID]\n");
         return;
     }
@@ -451,7 +462,7 @@ void handle_delete_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("Error: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("DELETE_POST [POST_ID]\n");
         return;
     }
@@ -462,7 +473,7 @@ void handle_delete_post() {
     ADVWORD(' ');
 
     if (!EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
+        printf("Error: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
         printf("DELETE_POST [POST_ID]\n");
         return;
     }
@@ -524,7 +535,7 @@ void handle_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("Error: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
         printf("COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
@@ -535,7 +546,7 @@ void handle_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("Error: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
         printf("COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
@@ -546,8 +557,8 @@ void handle_comment() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
-        printf("DELETE_POST [POST_ID]\n");
+        printf("Error: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
 
@@ -610,8 +621,8 @@ void handle_delete_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
-        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        printf("Error: command DELETE_COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("DELETE_COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
 
@@ -621,8 +632,8 @@ void handle_delete_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        printf("Eror: command COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
-        printf("COMMENT [POST_ID] [COMMENT_ID]\n");
+        printf("Error: command DELETE_COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("DELETE_COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
     
@@ -632,8 +643,8 @@ void handle_delete_comment() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        printf("Eror: command DELETE_POST [POST_ID] hanya menerima 1 parameter!\n");
-        printf("DELETE_POST [POST_ID]\n");
+        printf("Error: command DELETE_COMMENT [POST_ID] [COMMENT_ID] hanya menerima 2 parameter!\n");
+        printf("DELETE_COMMENT [POST_ID] [COMMENT_ID]\n");
         return;
     }
 
@@ -806,7 +817,7 @@ void handle_view_subgroddit() {
     list_sort(&filtered, cmp);
 
     printf("══════════════════════════════════════\n");
-    printf("r/%s — %s %s\n", subName.buffer, mode.buffer, order.buffer);
+    printf("%s — %s %s\n", subName.buffer, mode.buffer, order.buffer);
     printf("══════════════════════════════════════\n");
 
     Node* q = filtered;
@@ -839,7 +850,7 @@ void handle_upvote_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command UPVOTE_POST hanya menerima 1 parameter!");
+        puts("Error: command UPVOTE_POST hanya menerima 1 parameter!");
         puts("UPVOTE_POST [POST_ID]");
         return;
     }
@@ -849,7 +860,7 @@ void handle_upvote_post() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command UPVOTE_POST hanya menerima 1 parameter!");
+        puts("Error: command UPVOTE_POST hanya menerima 1 parameter!");
         puts("UPVOTE_POST [POST_ID]");
         return;
     }
@@ -927,7 +938,7 @@ void handle_downvote_post() {
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command DOWNVOTE_POST hanya menerima 1 parameter!");
+        puts("Error: command DOWNVOTE_POST hanya menerima 1 parameter!");
         puts("DOWNVOTE_POST [POST_ID]");
         return;
     }
@@ -937,7 +948,7 @@ void handle_downvote_post() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command DOWNVOTE_POST hanya menerima 1 parameter!");
+        puts("Error: command DOWNVOTE_POST hanya menerima 1 parameter!");
         puts("DOWNVOTE_POST [POST_ID]");
         return;
     }
@@ -1014,28 +1025,28 @@ void handle_upvote_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command UPVOTE_COMMENT menerima 2 parameter!");
+        puts("Error: command UPVOTE_COMMENT menerima 2 parameter!");
         puts("UPVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
 
     Word postID = currentWord;
-    if( postID.Length != 4 && postID.TabWord[0] != 'P' ){
-        puts("Eror: Post ID tidak valid");
+    if( postID.Length != 4 || postID.TabWord[0] != 'P' ){
+        puts("Error: Post ID tidak valid");
         return;
     }
     int cID = getIDVal(postID);
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command UPVOTE_COMMENT menerima 2 parameter!");
+        puts("Error: command UPVOTE_COMMENT menerima 2 parameter!");
         puts("UPVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
     
     Word commentID = currentWord;
     if( IsAllDigit(commentID) == 0 ) {
-        puts("Eror: Comment ID harus bertipe integer");
+        puts("Error: Comment ID harus bertipe integer");
         return;
     }
     unsigned char valid;
@@ -1043,7 +1054,7 @@ void handle_upvote_comment() {
     
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command UPVOTE_COMMENT hanya menerima 2 parameter!");
+        puts("Error: command UPVOTE_COMMENT hanya menerima 2 parameter!");
         puts("UPVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
@@ -1167,28 +1178,28 @@ void handle_downvote_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command DOWNVOTE_COMMENT menerima 2 parameter!");
+        puts("Error: command DOWNVOTE_COMMENT menerima 2 parameter!");
         puts("DOWNVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
 
     Word postID = currentWord;
     if( postID.Length != 4 && postID.TabWord[0] != 'P' ){
-        puts("Eror: Post ID tidak valid");
+        puts("Error: Post ID tidak valid");
         return;
     }
     int cID = getIDVal(postID);
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command DOWNVOTE_COMMENT menerima 2 parameter!");
+        puts("Error: command DOWNVOTE_COMMENT menerima 2 parameter!");
         puts("DOWNVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
     
     Word commentID = currentWord;
     if( IsAllDigit(commentID) == 0 ) {
-        puts("Eror: Comment ID harus bertipe integer");
+        puts("Error: Comment ID harus bertipe integer");
         return;
     }
     unsigned char valid;
@@ -1196,7 +1207,7 @@ void handle_downvote_comment() {
     
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command DOWNVOTE_COMMENT hanya menerima 2 parameter!");
+        puts("Error: command DOWNVOTE_COMMENT hanya menerima 2 parameter!");
         puts("DOWNVOTE_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
@@ -1329,7 +1340,7 @@ void handle_downvote_comment() {
 void handle_enable_hashing() {
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command ENABLE_HASHING tidak menerima parameter!");
+        puts("Error: command ENABLE_HASHING tidak menerima parameter!");
         puts("ENABLE_HASHING");
         while (!EndWord) ADVWORD(' ');
         return;
@@ -1367,7 +1378,7 @@ void handle_enable_encryption() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command ENABLE_ENCRYPTION tidak menerima parameter!");
+        puts("Error: command ENABLE_ENCRYPTION tidak menerima parameter!");
         puts("ENABLE_ENCRYPTION");
         while (!EndWord) {
             ADVWORD(' ');
@@ -1389,7 +1400,7 @@ void handle_disable_encryption() {
 
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command DISABLE_ENCRYPTION tidak menerima parameter!");
+        puts("Error: command DISABLE_ENCRYPTION tidak menerima parameter!");
         puts("DISABLE_ENCRYPTION");
         while (!EndWord) {
             ADVWORD(' ');
@@ -1415,7 +1426,7 @@ void handle_undo_vote_post(){
 
     ADVWORD(' ');
     if( EndWord ){
-        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("Error: command UNDO_POST hanya menerima 1 parameter!");
         puts("UNDO_POST [POST_ID]");
         return;
     }
@@ -1425,7 +1436,7 @@ void handle_undo_vote_post(){
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("Error: command UNDO_POST hanya menerima 1 parameter!");
         puts("UNDO_POST [POST_ID]");
         return;
     }
@@ -1504,28 +1515,28 @@ void handle_undo_vote_comment() {
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command UNDO_COMMENT menerima 2 parameter!");
+        puts("Error: command UNDO_COMMENT menerima 2 parameter!");
         puts("UNDO_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
 
     Word postID = currentWord;
     if( postID.Length != 4 && postID.TabWord[0] != 'P' ){
-        puts("Eror: Post ID tidak valid");
+        puts("Error: Post ID tidak valid");
         return;
     }
     int cID = getIDVal(postID);
 
     ADVWORD(' ');
     if (EndWord) {
-        puts("Eror: command UNDO_COMMENT menerima 2 parameter!");
+        puts("Error: command UNDO_COMMENT menerima 2 parameter!");
         puts("UNDO_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
     
     Word commentID = currentWord;
     if( IsAllDigit(commentID) == 0 ) {
-        puts("Eror: Comment ID harus bertipe integer");
+        puts("Error: Comment ID harus bertipe integer");
         return;
     }
     unsigned char valid;
@@ -1533,7 +1544,7 @@ void handle_undo_vote_comment() {
     
     ADVWORD(' ');
     if (!EndWord) {
-        puts("Eror: command UNDO_COMMENT hanya menerima 2 parameter!");
+        puts("Error: command UNDO_COMMENT hanya menerima 2 parameter!");
         puts("UNDO_COMMENT [POSTID] [COMMENTIDX]");
         return;
     }
@@ -1654,14 +1665,14 @@ void handle_follow(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command FOLLOW menerima 1 parameter!");
+        puts("Error: command FOLLOW menerima 1 parameter!");
         puts("FOLLOW [USERNAME]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command FOLLOW hanya menerima 1 parameter!");
+        puts("Error: command FOLLOW hanya menerima 1 parameter!");
         puts("FOLLOW [USERNAME]");
         return;
     }
@@ -1694,14 +1705,14 @@ void handle_unfollow(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command UNFOLLOW menerima 1 parameter!");
+        puts("Error: command UNFOLLOW menerima 1 parameter!");
         puts("UNFOLLOW [USERNAME]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command UNFOLLOW hanya menerima 1 parameter!");
+        puts("Error: command UNFOLLOW hanya menerima 1 parameter!");
         puts("UNFOLLOW [USERNAME]");
         return;
     }
@@ -1729,14 +1740,14 @@ void handle_follower(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command FOLLOWERS menerima 1 parameter!");
+        puts("Error: command FOLLOWERS menerima 1 parameter!");
         puts("FOLLOWERS [USERNAME]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command FOLLOWERS hanya menerima 1 parameter!");
+        puts("Error: command FOLLOWERS hanya menerima 1 parameter!");
         puts("FOLLOWERS [USERNAME]");
         return;
     }
@@ -1764,14 +1775,14 @@ void handle_following(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command FOLLOWING menerima 1 parameter!");
+        puts("Error: command FOLLOWING menerima 1 parameter!");
         puts("FOLLOWING [USERNAME]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command FOLLOWING hanya menerima 1 parameter!");
+        puts("Error: command FOLLOWING hanya menerima 1 parameter!");
         puts("FOLLOWING [USERNAME]");
         return;
     }
@@ -1807,14 +1818,14 @@ void handle_search_user(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command SEARCH_USER menerima 1 parameter!");
+        puts("Error: command SEARCH_USER menerima 1 parameter!");
         puts("SEARCH_USER [USERNAME]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command SEARCH_USER hanya menerima 1 parameter!");
+        puts("Error: command SEARCH_USER hanya menerima 1 parameter!");
         puts("SEARCH_USER [USERNAME]");
         return;
     }
@@ -1827,14 +1838,14 @@ void handle_search_subgroddit(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command SEARCH_SUBGRODDIT menerima 1 parameter!");
+        puts("Error: command SEARCH_SUBGRODDIT menerima 1 parameter!");
         puts("SEARCH_SUBGRODDIT [SUB]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command SEARCH_SUBGRODDIT hanya menerima 1 parameter!");
+        puts("Error: command SEARCH_SUBGRODDIT hanya menerima 1 parameter!");
         puts("SEARCH_SUBGRODDIT [SUB]");
         return;
     }
@@ -1847,14 +1858,14 @@ void handle_search_post(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command SEARCH_POST menerima 1 parameter!");
+        puts("Error: command SEARCH_POST menerima 1 parameter!");
         puts("SEARCH_POST [POST]");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command SEARCH_POST hanya menerima 1 parameter!");
+        puts("Error: command SEARCH_POST hanya menerima 1 parameter!");
         puts("SEARCH_POST [POST]");
         return;
     }
@@ -1883,8 +1894,8 @@ void handle_show_feed(){
     ADVWORD(' ');
     Word w = currentWord;
     if( EndWord ){
-        puts("Eror: command SHOW_FEED menerima 2 parameter!");
-        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        puts("Error: command SHOW_FEED menerima 2 parameter!");
+        puts("SHOW_FEED [LATEST/NEWEST] [LIMIT]");
         return;
     }
 
@@ -1899,20 +1910,20 @@ void handle_show_feed(){
         cmp = (Comparator) cmp_des;
     }
     else{
-        puts("Eror: Parameter kedua harus bernilai LATEST / NEWEST");
+        puts("Error: Parameter kedua harus bernilai LATEST / NEWEST");
         return;
     }
 
     ADVWORD(' ');
     w = currentWord;
     if( !IsAllDigit(w) ){
-        puts("Eror: [LIMIT] harus bertipe INTEGER");
+        puts("Error: [LIMIT] harus bertipe INTEGER");
         return;
     }
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Eror: command SHOW_FEED hanya menerima 2 parameter!");
+        puts("Error: command SHOW_FEED hanya menerima 2 parameter!");
         puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
         return;
     }
@@ -1920,12 +1931,12 @@ void handle_show_feed(){
     boolean temp;
     int lim = WordToInt(w, &temp);
     if( temp == false ){
-        puts("Eror: terjadi kesalahan saat memproses heap");
+        puts("Error: terjadi kesalahan saat memproses heap");
         return;
     }
 
     if( lim > 1000 ){
-        puts("Eror: limit postingan adalah 1000");
+        puts("Error: limit postingan adalah 1000");
         return;
     }
 
@@ -2226,6 +2237,13 @@ void handle_trending() {
 // ======================================= EXTRAS =======================================
 
 void handle_help() {
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error: command HELP tidak menerima parameter!");
+        return;
+    }
+
     color(blue);
     bold();
     italic();
@@ -2240,65 +2258,63 @@ void handle_help() {
         printf("Anda belum login.\n");
         printf("Perintah yang tersedia sebelum login:\n\n");
 
-        printf("  REGISTER             : Mendaftarkan akun baru.\n");
-        printf("  LOGIN                : Masuk ke akun yang sudah terdaftar.\n");
-        printf("  LOAD                 : Memuat data dari berkas konfigurasi.\n");
-        printf("  ENABLE_HASHING       : Mengaktifkan hashing pada password.\n");
-        printf("  ENABLE_ENCRYPTION    : Mengaktifkan enkripsi file konfigurasi.\n");
-        printf("  DISABLE_ENCRYPTION   : Menonaktifkan enkripsi file konfigurasi.\n");
-        printf("  HELP                 : Menampilkan daftar perintah ini.\n");
-        printf("  QUIT                 : Keluar dari aplikasi Groddit.\n");
+        printf("== Autentikasi & Konfigurasi ==\n");
+        printf("  REGISTER                                    : Mendaftarkan akun baru.\n");
+        printf("  LOGIN                                       : Masuk ke akun yang sudah terdaftar.\n");
+        printf("  LOAD                                        : Memuat data dari folder konfigurasi.\n");
+        printf("  ENABLE_HASHING                              : Mengaktifkan hashing pada password.\n");
+        printf("  ENABLE_ENCRYPTION                           : Mengaktifkan enkripsi file konfigurasi.\n");
+        printf("  DISABLE_ENCRYPTION                          : Menonaktifkan enkripsi file konfigurasi.\n");
+        printf("  HELP                                        : Menampilkan daftar perintah.\n");
+        printf("  QUIT                                        : Keluar dari aplikasi Groddit.\n");
 
-    } 
-    else {
+    } else {
         printf("Anda sudah login sebagai %s.\n", curUser->username.buffer);
         printf("Perintah yang tersedia:\n\n");
 
         printf("== Akun & Keamanan ==\n");
-        printf("  PROFILE              : Menampilkan profil Anda.\n");
-        printf("  LOGOUT               : Keluar dari akun saat ini.\n");
-        printf("  SAVE                 : Menyimpan seluruh state ke berkas.\n");
-        printf("  LOAD                 : Memuat data dari berkas konfigurasi.\n");
-        printf("  ENABLE_HASHING       : Mengaktifkan hashing pada password.\n");
-        printf("  ENABLE_ENCRYPTION    : Mengaktifkan enkripsi file konfigurasi.\n");
-        printf("  DISABLE_ENCRYPTION   : Menonaktifkan enkripsi file konfigurasi.\n");
-        printf("  QUIT                 : Keluar dari aplikasi Groddit.\n\n");
+        printf("  PROFILE [USERNAME]                          : Menampilkan profil pengguna.\n");
+        printf("  LOGOUT                                      : Keluar dari akun saat ini.\n");
+        printf("  SAVE                                        : Menyimpan seluruh state Groddit.\n");
+        printf("  ENABLE_HASHING                              : Mengaktifkan hashing pada password.\n");
+        printf("  ENABLE_ENCRYPTION                           : Mengaktifkan enkripsi file konfigurasi.\n");
+        printf("  DISABLE_ENCRYPTION                          : Menonaktifkan enkripsi file konfigurasi.\n");
+        printf("  QUIT                                        : Keluar dari aplikasi Groddit.\n\n");
 
         printf("== Subgroddit & Post ==\n");
-        printf("  CREATE_SUBGRODDIT    : Membuat subgroddit baru.\n");
-        printf("  VIEW_SUBGRODDIT      : Melihat daftar post pada suatu subgroddit.\n");
-        printf("  POST                 : Membuat post baru.\n");
-        printf("  VIEW_POST            : Melihat detail sebuah post.\n");
-        printf("  DELETE_POST          : Menghapus post milik Anda.\n\n");
+        printf("  CREATE_SUBGRODDIT [NAME]                    : Membuat subgroddit baru (NAME diawali \"r/\").\n");
+        printf("  VIEW_SUBGRODDIT [NAME] [MODE] [ORDER]       : Melihat daftar post di suatu subgroddit.\n");
+        printf("  POST                                        : Membuat post baru.\n");
+        printf("  VIEW_POST [POST_ID]                         : Melihat detail sebuah post dan komentar.\n");
+        printf("  DELETE_POST [POST_ID]                       : Menghapus post milik sendiri.\n\n");
 
         printf("== Komentar ==\n");
-        printf("  COMMENT              : Menambahkan komentar pada sebuah post / komentar.\n");
-        printf("  DELETE_COMMENT       : Menghapus komentar milik Anda beserta reply-nya.\n\n");
+        printf("  COMMENT [POST_ID] [-1/COMMENT_ID]           : Menambahkan komentar atau reply.\n");
+        printf("  DELETE_COMMENT [POST_ID] [COMMENT_ID]       : Menghapus komentar milik sendiri.\n\n");
 
         printf("== Voting & Karma ==\n");
-        printf("  UPVOTE_POST          : Memberi upvote pada post.\n");
-        printf("  DOWNVOTE_POST        : Memberi downvote pada post.\n");
-        printf("  UNDO_VOTE_POST       : Membatalkan vote pada post.\n");
-        printf("  UPVOTE_COMMENT       : Memberi upvote pada komentar.\n");
-        printf("  DOWNVOTE_COMMENT     : Memberi downvote pada komentar.\n");
-        printf("  UNDO_VOTE_COMMENT    : Membatalkan vote pada komentar.\n\n");
+        printf("  UPVOTE_POST [POST_ID]                       : Memberi upvote pada post.\n");
+        printf("  DOWNVOTE_POST [POST_ID]                     : Memberi downvote pada post.\n");
+        printf("  UNDO_VOTE_POST [POST_ID]                    : Membatalkan vote pada post.\n");
+        printf("  UPVOTE_COMMENT [POST_ID] [COMMENT_ID]       : Memberi upvote pada komentar.\n");
+        printf("  DOWNVOTE_COMMENT [POST_ID] [COMMENT_ID]     : Memberi downvote pada komentar.\n");
+        printf("  UNDO_VOTE_COMMENT [POST_ID] [COMMENT_ID]    : Membatalkan vote pada komentar.\n\n");
 
         printf("== Sosial ==\n");
-        printf("  FOLLOW               : Mengikuti pengguna lain.\n");
-        printf("  UNFOLLOW             : Berhenti mengikuti pengguna.\n");
-        printf("  FOLLOWERS            : Menampilkan daftar follower seorang user.\n");
-        printf("  FOLLOWING            : Menampilkan daftar akun yang di-follow.\n");
-        printf("  FRIEND_RECOMMENDATION: Menampilkan rekomendasi teman.\n\n");
+        printf("  FOLLOW [USERNAME]                           : Mengikuti pengguna lain.\n");
+        printf("  UNFOLLOW [USERNAME]                         : Berhenti mengikuti pengguna lain.\n");
+        printf("  FOLLOWERS [USERNAME]                        : Menampilkan daftar follower.\n");
+        printf("  FOLLOWING [USERNAME]                        : Menampilkan daftar akun yang di-follow.\n");
+        printf("  FRIEND_RECOMMENDATION                       : Menampilkan rekomendasi teman.\n\n");
 
         printf("== Pencarian & Feed ==\n");
-        printf("  SEARCH_USER          : Mencari user berdasarkan prefix username.\n");
-        printf("  SEARCH_SUBGRODDIT    : Mencari subgroddit berdasarkan prefix.\n");
-        printf("  SEARCH_POST          : Mencari post berdasarkan prefix judul.\n");
-        printf("  SHOW_FEED            : Menampilkan feed post yang diurutkan.\n");
-        printf("  TRENDING             : Menampilkan kata-kata trending di suatu subgroddit.\n\n");
+        printf("  SEARCH_USER [PREFIX]                        : Mencari user berdasarkan prefix username.\n");
+        printf("  SEARCH_POST [PREFIX]                        : Mencari post berdasarkan prefix judul.\n");
+        printf("  SEARCH_SUBGRODDIT [PREFIX]                  : Mencari subgroddit berdasarkan prefix nama.\n");
+        printf("  SHOW_FEED [LATEST/NEWEST] [LIMIT]           : Menampilkan feed dari akun yang di-follow.\n");
+        printf("  TRENDING [SUBGRODDIT_NAME] [DURASI] [UNIT]  : Menampilkan kata-kata trending di subgroddit.\n\n");
 
         printf("== Lainnya ==\n");
-        printf("  HELP                 : Menampilkan daftar perintah ini.\n");
+        printf("  HELP                                        : Menampilkan daftar perintah ini.\n");
     }
-
 }

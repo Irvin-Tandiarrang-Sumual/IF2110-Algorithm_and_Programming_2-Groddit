@@ -376,6 +376,7 @@ int main() {
         }
         else if (IsWordEqualInsensitive(currentWord, "HELP")) {
             handle_help();
+            clearPita();
 
         }
         else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
