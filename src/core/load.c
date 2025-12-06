@@ -202,6 +202,7 @@ boolean loadSubgroddit(char* filename) {
 
         dataStringFromKataParse(&temp.name, currentKataParse);
         ADVKATAPARSE();
+        trie_insert(trie[SUB].root, temp.name.buffer, NULL);
 
         Subgroddit* hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
         *hasil = temp;
@@ -250,6 +251,29 @@ boolean loadVoting(char* filename) {
     return true;
 }
 
+char* get_subgroddit_name(int id) {
+    List p = listSubgroddit;
+    
+    while (p != NULL) {
+        if (SUBGRODDI(p)->subgroddit_id == id) {
+            return SUBGRODDI(p)->name.buffer;
+        }
+        p = p->next;
+    }
+    
+    return NULL; 
+}
+
+int cmp_post_new_incr2(void* a, void* b) {
+    Post* A = (Post*)a;
+    Post* B = (Post*)b;
+    return string_strcmp(A->created_at.buffer, B->created_at.buffer);
+}
+
+int cmp_post_new_decr2(void* a, void* b) {
+    return cmp_post_new_incr2(b, a);
+}
+
 boolean loadPost(char* filename) {
     STARTKATAPARSE(filename);
     if (endKataParse) {
@@ -282,6 +306,7 @@ boolean loadPost(char* filename) {
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.content, currentKataParse);
+        trie_insert(trie[POSTS].root, temp.content.buffer, get_subgroddit_name(temp.subgroddit_id));
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.created_at, currentKataParse);
@@ -296,6 +321,8 @@ boolean loadPost(char* filename) {
         Post* hasil = (Post*) malloc(sizeof(Post));
         *hasil = temp;
         push_back(&listPost, hasil);
+        push(heapPostDes, hasil, (Comparator)cmp_post_new_incr2);
+        push(heapPostAsc, hasil, (Comparator)cmp_post_new_decr2);
     }
 
     return true;
@@ -323,6 +350,7 @@ boolean loadUser(char* filename) {
 
         dataStringFromKataParse(&temp.username, currentKataParse);
         ADVKATAPARSE();
+        trie_insert(trie[NAME].root, temp.username.buffer, NULL);
 
         dataStringFromKataParse(&temp.password, currentKataParse);
         ADVKATAPARSE();

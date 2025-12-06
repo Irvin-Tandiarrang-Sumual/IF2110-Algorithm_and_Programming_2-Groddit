@@ -110,6 +110,7 @@ void handle_register() {
         created_at                 // char* created_at (User.created_at)
     );
 
+    trie_insert(trie[NAME].root, usernameInput.TabWord, NULL);
     push_back(&listUser, newUser);
     printf("Akun dengan username %s berhasil didaftarkan! "
            "Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n",
@@ -378,7 +379,9 @@ void handle_post() {
     printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!\n", postID, subgrodditName.TabWord);
 
     push_back(&listPost, newData);
-
+    trie_insert(trie[POSTS].root, postContent.buffer, subgrodditName.TabWord);
+    push(heapPostDes, newData, (Comparator)cmp_post_new_incr);
+    push(heapPostAsc, newData, (Comparator)cmp_post_new_decr);
 }
 
 int cmp_post_new_incr(void* a, void* b) {
@@ -727,6 +730,7 @@ void handle_create_subgroddit() {
     int id = new_subgroddit_id();
     Subgroddit *s = createSubgroddit(id, name);
     push_back(&listSubgroddit, s);
+    trie_insert(trie[SUB].root, name, NULL);
 
     printf("Subgroddit %s berhasil dibuat!\n", name);
     printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
@@ -799,7 +803,7 @@ void handle_view_subgroddit() {
 
     if (string_strcmp(mode.buffer, "HOT") == 0) {
         if (string_strcmp(order.buffer, "INCR") == 0) {
-            cmp = cmp_post_hot_incr;
+            cmp =cmp_post_hot_incr;
         } 
         else {
             cmp = cmp_post_hot_decr;
@@ -1901,13 +1905,14 @@ void handle_show_feed(){
 
     Heap *h = NULL;
     Comparator cmp;
+
     if( string_strcmp(w.TabWord,"LATEST") == 0 ){
-        *h = heapPostAsc;
-        cmp = (Comparator) cmp_asc;
+        h = heapPostDes; 
+        cmp = (Comparator) cmp_post_new_incr; 
     }
     else if( string_strcmp(w.TabWord,"NEWEST") == 0 ){
-        *h = heapPostDes;
-        cmp = (Comparator) cmp_des;
+        h = heapPostAsc;
+        cmp = (Comparator) cmp_post_new_decr;
     }
     else{
         puts("Error: Parameter kedua harus bernilai LATEST / NEWEST");
@@ -1920,52 +1925,64 @@ void handle_show_feed(){
         puts("Error: [LIMIT] harus bertipe INTEGER");
         return;
     }
+    
+    boolean validInt;
+    int limit = WordToInt(w, &validInt);
+    if( !validInt ){
+        puts("Eror: limit tidak valid");
+        return;
+    }
+    
+    if (limit <= 0) return;
 
     ADVWORD(' ');
     if( !EndWord ){
-        puts("Error: command SHOW_FEED hanya menerima 2 parameter!");
-        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        puts("Eror: command SHOW_FEED hanya menerima 2 parameter!");
+        puts("SHOW_FEED [LATEST/NEWEST] [LIMIT]");
         return;
     }
 
-    boolean temp;
-    int lim = WordToInt(w, &temp);
-    if( temp == false ){
-        puts("Error: terjadi kesalahan saat memproses heap");
+    int currentHeapSize = h->count;
+    if (currentHeapSize == 0) {
+        printf("Feed kosong. Kamu belum mengikuti siapa pun.\n");
         return;
     }
 
-    if( lim > 1000 ){
-        puts("Error: limit postingan adalah 1000");
-        return;
-    }
+    Post **tempArr = (Post**) malloc(currentHeapSize * sizeof(Post*));
+    int tempCount = 0;
+    int printCount = 0;
 
     puts("═════════════════════════════════════════");
-
-    if( h == &heapPostAsc ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username.buffer);
+    if( h == heapPostDes ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username.buffer);
     else printf("Feed %s (sorted by NEWEST - latest first)\n", curUser->username.buffer);
-
     puts("═════════════════════════════════════════");
 
-    Post* save[lim];
-    int cnt = 0;
-    while(lim > 0 && h->count > 0 && cnt < 5){
-        save[cnt] = top(h);
-        pop(h, cmp); 
-        lim--;
-        if( curUser->following[save[cnt]->author_id] == 0 ) continue;
-        cnt++;
-        printf("%d. [P%03d] %s (%s) - oleh %s\n",
-            cnt,
-            save[cnt]->post_id, 
-            save[cnt]->title.buffer, 
-            save[cnt]->created_at.buffer, 
-            get_username_by_id(save[cnt]->author_id));
+    // Loop Pop
+    while(h->count > 0 && printCount < limit){
+        Post* p = top(h);
+        pop(h, cmp);
+        tempArr[tempCount++] = p;
+        if( curUser->following[p->author_id] != NULL ) {
+            printCount++;
+            char* authorName = get_username_by_id(p->author_id);
+            printf("%d. [P%03d] %s (%s) - oleh %s\n",
+                printCount,
+                p->post_id, 
+                p->title.buffer, 
+                p->created_at.buffer, 
+                authorName);
+        }
     }
 
-    for(int i = 0 ; i < cnt ; i++){
-        push(h, save[i], cmp);
+    if (printCount == 0) {
+        printf("Feed kosong. Tidak ada postingan dari teman yang kamu ikuti.\n");
     }
+
+    for(int i = 0 ; i < tempCount ; i++){
+        push(h, tempArr[i], cmp);
+    }
+
+    free(tempArr);
 }
 
 // =========================== TRENDING ================================

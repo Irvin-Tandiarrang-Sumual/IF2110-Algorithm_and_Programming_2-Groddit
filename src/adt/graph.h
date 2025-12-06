@@ -66,7 +66,8 @@ typedef struct Heap {
     int capacity;
 } Heap;
 
-extern Heap heapPostAsc, heapPostDes;
+extern Heap* heapPostAsc;
+extern Heap* heapPostDes;
 
 Heap* create_heap(int capacity);
 
