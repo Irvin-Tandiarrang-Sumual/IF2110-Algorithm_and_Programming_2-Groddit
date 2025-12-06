@@ -243,9 +243,11 @@ TrieNode *trie_search(Trie *t, char *c, TrieType type) {
 
 void trie_generate_suffix(TrieNode *t, List *l, char *pref) {
     TrieNode *temp = t;
+    int cnt = 0;
     for (int i = 0; i < ASCII_SIZE; i++) {
         if (i == 0 && temp->adj[i] != NULL) {
-            printf("%s", pref);
+            cnt++;
+            printf("%d. %s", cnt, pref);
             list_print(*l);
         }
         if (i != 0 && temp->adj[i] != NULL) {
