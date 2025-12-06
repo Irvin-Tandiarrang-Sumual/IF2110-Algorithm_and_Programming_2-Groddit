@@ -65,7 +65,7 @@ boolean saveSubgroddit(char* filename) {
 
     Node* temp = listSubgroddit;
     while (temp != NULL) {
-        Subgroddit *sub = SUBGRODDI(temp);
+        Subgroddit *sub = SUBGRODDIT(temp);
         fprintf(f,
             "%d,\"%s\"\n",
             sub->subgroddit_id,
