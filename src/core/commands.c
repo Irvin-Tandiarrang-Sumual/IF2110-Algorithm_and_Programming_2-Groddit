@@ -169,6 +169,7 @@ void handle_logout() {
     // Logout
     curUser  = NULL;
     loggedIn = false;
+    printf("Logout Berhasil, Sampai Jumpa!");
 }
 
 void handle_quit() {
