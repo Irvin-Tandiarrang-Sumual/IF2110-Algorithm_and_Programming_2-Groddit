@@ -8,6 +8,8 @@ List listVoting     = NULL;
 List listPost       = NULL;
 List listUser       = NULL;
 
+boolean initLoad = true;
+
 boolean loggedIn = false;
 int userCount = 0;
 User *curUser = NULL;
@@ -35,6 +37,10 @@ int main() {
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
 
     boolean running = true;
+
+    while (initLoad) {
+        LOAD();
+    }
 
     while (running) {
         printf(">>> ");
@@ -175,7 +181,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do FOLLOW\n");
+                handle_follow();
             }
         }
         else if (IsWordEqual(currentWord, "UNFOLLOW")) {
@@ -183,7 +189,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do UNFOLLOW\n");
+                handle_unfollow();
             }
         }
         else if (IsWordEqual(currentWord, "FOLLOWERS")) {
@@ -191,7 +197,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do FOLLOWERS\n");
+                handle_follower();
             }
         }
         else if (IsWordEqual(currentWord, "FOLLOWING")) {
@@ -199,7 +205,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do FOLLOWING\n");
+                handle_following();
             }
         }
         else if (IsWordEqual(currentWord, "SAVE")) {
@@ -229,7 +235,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do SEARCH_USER\n");
+                handle_search_user();
             }
         }
         else if (IsWordEqual(currentWord, "SEARCH_POST")) {
@@ -237,7 +243,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do SEARCH_POST\n");
+                handle_search_user();
             }
         }
         else if (IsWordEqual(currentWord, "SEARCH_SUBGRODDIT")) {
@@ -245,7 +251,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do SEARCH_SUBGRODDIT\n");
+                handle_search_subgroddit();
             }
         }
         else if (IsWordEqual(currentWord, "FRIEND_RECOMMENDATION")) {
@@ -253,7 +259,7 @@ int main() {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
             else {
-                printf("do FRIEND_RECOMMENDATION\n");
+                handle_friend_recommendation();
             }
         }
         else if (IsWordEqual(currentWord, "HELP")) {

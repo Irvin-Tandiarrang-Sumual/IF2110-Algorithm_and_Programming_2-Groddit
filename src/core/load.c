@@ -365,7 +365,11 @@ boolean LOAD() {
     char pathPost[600];
     char pathUser[600];
 
-    printf("Masukkan nama folder yang hendak dimuat.\n");
+    if (initLoad) {
+        printf("Masukkan folder konfigurasi untuk dimuat: ");
+    } else {
+        printf("Masukkan nama folder yang hendak dimuat.\n");
+    }
 
     STARTWORD(' ');
 
@@ -413,11 +417,13 @@ boolean LOAD() {
         return false;
     }
 
-    printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
-    printf("Mohon tunggu...\n");
-    printf("1...\n");
-    printf("2...\n");
-    printf("3...\n\n");
+    if (!initLoad) {
+        printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
+        printf("Mohon tunggu...\n");
+        printf("1...\n");
+        printf("2...\n");
+        printf("3...\n\n");
+    }
 
     pathComment[0] = '\0';
     string_concat(pathComment, sizeof(pathComment), folderPath);
@@ -489,7 +495,12 @@ boolean LOAD() {
     }
 
     if (success) {
-        printf("Pemuatan selesai!\n\n");
+        if (initLoad) {
+            printf("File konfigurasi berhasil dimuat!\n\n");
+            initLoad = false;
+        } else {
+            printf("Pemuatan selesai!\n\n");
+        }
     }
     else {
         printf("Pemuatan gagal!\n\n");
