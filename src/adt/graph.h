@@ -10,6 +10,7 @@
 
 typedef struct TrieNode{
     struct TrieNode* adj[ASCII_SIZE];
+    char *data; 
 } TrieNode;
 
 typedef struct Trie {
@@ -40,17 +41,21 @@ void recommendation(User* user);
 
 // ===================================== Trie Methods ==========================================
 
-void trie_insert(TrieNode* t, char* c);
+void trie_insert(TrieNode *t, char *c, char *info);
 
-Trie* trie_create();
+Trie *trie_create();
 
-TrieNode* trie_create_node();
+TrieNode *trie_create_node();
 
-void trie_advanced_search(Trie* t,char* c,TrieType type);
+TrieNode *trie_search(Trie *t, char *c, TrieType type);
 
-void trie_generate_suffix(TrieNode* t, List* l,char* pref);
+void trie_generate_suffix(TrieNode *t, List *l, char *pref, TrieType type, int *cnt);
 
-TrieNode* trie_search(Trie* t,char* c,TrieType type);
+void trie_advanced_search(Trie *t, char *c, TrieType type);
+
+TrieNode *trie_search(Trie *t, char *c, TrieType type);
+
+void trie_generate_suffix(TrieNode *t, List *l, char *pref, TrieType type, int *cnt);
 
 // =================================== Heap =====================================================
 typedef int (*Comparator)(Post*, Post*);

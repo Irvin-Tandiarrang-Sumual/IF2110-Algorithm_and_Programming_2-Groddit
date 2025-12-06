@@ -31,4 +31,8 @@ int dataString_strcmp(Data_string a, Word b);
 int string_isalnum(char c);
 
 char string_toLower(char c);
+
+int string_length(char *str);
+
+void string_copy(char *dest, const char *src);
 #endif

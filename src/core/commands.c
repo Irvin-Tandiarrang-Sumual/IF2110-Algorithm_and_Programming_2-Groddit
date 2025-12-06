@@ -8,6 +8,7 @@
 #include "../utils/algorithms.h"
 #include "../adt/linked-list.h"
 #include "../adt/content-moderation.h"
+#include "../utils/interface.h"
 #include <time.h>
 
 
@@ -123,6 +124,13 @@ void handle_login() {
         return;
     }
 
+    ADVWORD(' ');
+    // Argumen berlebih
+    if (!EndWord) {
+        puts("Eror: command LOGIN hanya menerima 1 parameter!");
+        return;
+    }
+
     // Terima input username
     puts("Masukkan username:");
     STARTWORD(' ');
@@ -174,7 +182,7 @@ void handle_logout() {
     // Logout
     curUser  = NULL;
     loggedIn = false;
-    printf("Logout Berhasil, Sampai Jumpa!");
+    printf("Logout Berhasil, Sampai Jumpa!\n");
 }
 
 void handle_quit() {
@@ -1811,7 +1819,7 @@ void handle_search_user(){
         return;
     }
 
-    printf("Menampilkan hasil pencarian user dengan prefix '%s'...", w.TabWord);
+    printf("Menampilkan hasil pencarian user dengan prefix '%s'...\n", w.TabWord);
     trie_advanced_search(&trie[0], w.TabWord, NAME);
 }
 
@@ -1831,7 +1839,7 @@ void handle_search_subgroddit(){
         return;
     }
 
-    printf("Menampilkan hasil pencarian subgroddit dengan prefix '%s'...", w.TabWord);
+    printf("Menampilkan hasil pencarian subgroddit dengan prefix '%s'...\n", w.TabWord);
     trie_advanced_search(&trie[1], w.TabWord, SUB);
 }
 
@@ -1851,8 +1859,8 @@ void handle_search_post(){
         return;
     }
 
-    printf("Menampilkan hasil pencarian post dengan prefix '%s'...", w.TabWord);
-    trie_advanced_search(&trie[2], w.TabWord, SUB);
+    printf("Menampilkan hasil pencarian post dengan prefix '%s'...\n", w.TabWord);
+    trie_advanced_search(&trie[2], w.TabWord, POSTS);
 }
 
 
@@ -2213,4 +2221,84 @@ void handle_trending() {
         free(temp->info); // Hapus struct PairCnt
         free(temp);       // Hapus Node
     }
+}
+
+// ======================================= EXTRAS =======================================
+
+void handle_help() {
+    color(blue);
+    bold();
+    italic();
+    printf("====================================================\n");
+    printf("||                     HELP                       ||\n");
+    printf("====================================================\n");
+    bold_off();
+    italic_off();
+    color(reset);
+
+    if (!loggedIn) {
+        printf("Anda belum login.\n");
+        printf("Perintah yang tersedia sebelum login:\n\n");
+
+        printf("  REGISTER             : Mendaftarkan akun baru.\n");
+        printf("  LOGIN                : Masuk ke akun yang sudah terdaftar.\n");
+        printf("  LOAD                 : Memuat data dari berkas konfigurasi.\n");
+        printf("  ENABLE_HASHING       : Mengaktifkan hashing pada password.\n");
+        printf("  ENABLE_ENCRYPTION    : Mengaktifkan enkripsi file konfigurasi.\n");
+        printf("  DISABLE_ENCRYPTION   : Menonaktifkan enkripsi file konfigurasi.\n");
+        printf("  HELP                 : Menampilkan daftar perintah ini.\n");
+        printf("  QUIT                 : Keluar dari aplikasi Groddit.\n");
+
+    } 
+    else {
+        printf("Anda sudah login sebagai %s.\n", curUser->username.buffer);
+        printf("Perintah yang tersedia:\n\n");
+
+        printf("== Akun & Keamanan ==\n");
+        printf("  PROFILE              : Menampilkan profil Anda.\n");
+        printf("  LOGOUT               : Keluar dari akun saat ini.\n");
+        printf("  SAVE                 : Menyimpan seluruh state ke berkas.\n");
+        printf("  LOAD                 : Memuat data dari berkas konfigurasi.\n");
+        printf("  ENABLE_HASHING       : Mengaktifkan hashing pada password.\n");
+        printf("  ENABLE_ENCRYPTION    : Mengaktifkan enkripsi file konfigurasi.\n");
+        printf("  DISABLE_ENCRYPTION   : Menonaktifkan enkripsi file konfigurasi.\n");
+        printf("  QUIT                 : Keluar dari aplikasi Groddit.\n\n");
+
+        printf("== Subgroddit & Post ==\n");
+        printf("  CREATE_SUBGRODDIT    : Membuat subgroddit baru.\n");
+        printf("  VIEW_SUBGRODDIT      : Melihat daftar post pada suatu subgroddit.\n");
+        printf("  POST                 : Membuat post baru.\n");
+        printf("  VIEW_POST            : Melihat detail sebuah post.\n");
+        printf("  DELETE_POST          : Menghapus post milik Anda.\n\n");
+
+        printf("== Komentar ==\n");
+        printf("  COMMENT              : Menambahkan komentar pada sebuah post / komentar.\n");
+        printf("  DELETE_COMMENT       : Menghapus komentar milik Anda beserta reply-nya.\n\n");
+
+        printf("== Voting & Karma ==\n");
+        printf("  UPVOTE_POST          : Memberi upvote pada post.\n");
+        printf("  DOWNVOTE_POST        : Memberi downvote pada post.\n");
+        printf("  UNDO_VOTE_POST       : Membatalkan vote pada post.\n");
+        printf("  UPVOTE_COMMENT       : Memberi upvote pada komentar.\n");
+        printf("  DOWNVOTE_COMMENT     : Memberi downvote pada komentar.\n");
+        printf("  UNDO_VOTE_COMMENT    : Membatalkan vote pada komentar.\n\n");
+
+        printf("== Sosial ==\n");
+        printf("  FOLLOW               : Mengikuti pengguna lain.\n");
+        printf("  UNFOLLOW             : Berhenti mengikuti pengguna.\n");
+        printf("  FOLLOWERS            : Menampilkan daftar follower seorang user.\n");
+        printf("  FOLLOWING            : Menampilkan daftar akun yang di-follow.\n");
+        printf("  FRIEND_RECOMMENDATION: Menampilkan rekomendasi teman.\n\n");
+
+        printf("== Pencarian & Feed ==\n");
+        printf("  SEARCH_USER          : Mencari user berdasarkan prefix username.\n");
+        printf("  SEARCH_SUBGRODDIT    : Mencari subgroddit berdasarkan prefix.\n");
+        printf("  SEARCH_POST          : Mencari post berdasarkan prefix judul.\n");
+        printf("  SHOW_FEED            : Menampilkan feed post yang diurutkan.\n");
+        printf("  TRENDING             : Menampilkan kata-kata trending di suatu subgroddit.\n\n");
+
+        printf("== Lainnya ==\n");
+        printf("  HELP                 : Menampilkan daftar perintah ini.\n");
+    }
+
 }

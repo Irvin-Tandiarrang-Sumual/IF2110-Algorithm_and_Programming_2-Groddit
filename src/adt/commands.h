@@ -68,6 +68,9 @@ void handle_show_feed();
 // Trending
 void handle_trending();
 
+// Extras
+void handle_help();
+
 // ================= 3. DAFTAR COMMAND =================
 
 // Update jumlah command

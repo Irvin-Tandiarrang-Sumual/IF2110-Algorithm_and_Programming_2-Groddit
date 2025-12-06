@@ -182,15 +182,23 @@ void recommendation(User *user) {
 
 TrieNode *trie_create_node();
 
-void trie_insert(TrieNode *t, char *c) {
+void trie_insert(TrieNode *t, char *c, char *info) {
     TrieNode *temp = t;
 
     if (temp->adj[(int) *c] == NULL) {
         TrieNode *newNode = trie_create_node();
         temp->adj[(int) *c] = newNode;
     }
-    if (*c == '\0') return;
-    trie_insert(temp->adj[(int) *c], c + 1);
+    
+    if (*c == '\0') {
+        if (info != NULL) {
+            temp->adj[(int) *c]->data = (char *) malloc((string_length(info) + 1) * sizeof(char));
+            string_copy(temp->adj[(int) *c]->data, info);
+        }
+        return;
+    }
+    
+    trie_insert(temp->adj[(int) *c], c + 1, info);
 }
 
 Trie *trie_create() {
@@ -204,19 +212,23 @@ TrieNode *trie_create_node() {
     for (int i = 0; i < ASCII_SIZE; i++) {
         newNode->adj[i] = NULL;
     }
+    newNode->data = NULL;
     return newNode;
 }
 
 // ========================================= Advanced Search ====================================
 
 TrieNode *trie_search(Trie *t, char *c, TrieType type);
-void trie_generate_suffix(TrieNode *t, List *l, char *pref);
+void trie_generate_suffix(TrieNode *t, List *l, char *pref, TrieType type, int *cnt);
 
 void trie_advanced_search(Trie *t, char *c, TrieType type) {
     TrieNode *temp = trie_search(t, c, type);
-    if (temp == NULL) return; // No prefix found
+    if (temp == NULL) return; 
+    
     List suffixes = NULL;
-    trie_generate_suffix(temp, &suffixes, c);
+    
+    int cnt = 0;
+    trie_generate_suffix(temp, &suffixes, c, type, &cnt);
 }
 
 TrieNode *trie_search(Trie *t, char *c, TrieType type) {
@@ -243,18 +255,29 @@ TrieNode *trie_search(Trie *t, char *c, TrieType type) {
     return temp;
 }
 
-void trie_generate_suffix(TrieNode *t, List *l, char *pref) {
+void trie_generate_suffix(TrieNode *t, List *l, char *pref, TrieType type, int *cnt) {
     TrieNode *temp = t;
+    
     for (int i = 0; i < ASCII_SIZE; i++) {
         if (i == 0 && temp->adj[i] != NULL) {
-            printf("%s", pref);
+            (*cnt)++;
+            
+            if (type == POSTS && temp->adj[i]->data != NULL) {
+                printf("%d. [%s] %s", *cnt, temp->adj[i]->data, pref);
+            } else {
+                printf("%d. %s", *cnt, pref);
+            }
+            
             list_print(*l);
+            printf("\n");
         }
+        
         if (i != 0 && temp->adj[i] != NULL) {
             char *newChar = (char *) malloc(sizeof(char));
             *newChar = (char) i;
             push_back(l, newChar);
-            trie_generate_suffix(temp->adj[i], l, pref);
+            
+            trie_generate_suffix(temp->adj[i], l, pref, type, cnt);
 
             void *dataToFree = pop_back_get_info(l);
             free(dataToFree);

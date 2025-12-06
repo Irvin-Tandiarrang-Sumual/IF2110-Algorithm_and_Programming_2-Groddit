@@ -375,14 +375,8 @@ int main() {
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "HELP")) {
-            if (!loggedIn) {
-                color(red);
-                invalidFunction("Mohon lakukan login terlebih dahulu\n");
-                color(reset);
-            }
-            else {
-                printf("do HELP\n");
-            }
+            handle_help();
+
         }
         else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
             handle_enable_hashing();
