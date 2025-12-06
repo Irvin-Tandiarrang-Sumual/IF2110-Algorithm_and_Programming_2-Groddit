@@ -1,5 +1,6 @@
 #include "main.h"
 #include "adt/include-all.h"
+#include "utils/interface.h"
 
 List listComment    = NULL;
 List listSocial     = NULL;
@@ -36,7 +37,7 @@ void invalidFunction(char* errorMsg) {
 int main() {
     initSecurity();
     parseContentModerationConfig();
-
+    interface_welcome();
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
 
@@ -56,171 +57,232 @@ int main() {
         }
 
         if (IsWordEqualInsensitive(currentWord, "REGISTER")) {
+            interface_register();
             handle_register();
         }
         else if (IsWordEqualInsensitive(currentWord, "LOGIN")) {
+            interface_login();
             handle_login();
         }
         else if (IsWordEqualInsensitive(currentWord, "LOGOUT")) {
             handle_logout();
         }
         else if (IsWordEqualInsensitive(currentWord, "QUIT")) {
+            interface_goodbye();
             handle_quit();
             running = false;
         }
         else if (IsWordEqualInsensitive(currentWord, "PROFILE")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_profile();
                 handle_profile();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_post();
                 handle_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "VIEW_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_view_post();
                 handle_view_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "DELETE_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_delete_post();
                 handle_delete_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "CREATE_SUBGRODDIT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_create_subgroddit();
                 handle_create_subgroddit();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "VIEW_SUBGRODDIT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_view_subgroddit();
                 handle_view_subgroddit();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "COMMENT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_comment();
                 handle_comment();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "DELETE_COMMENT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_delete_comment();
                 handle_delete_comment();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "UPVOTE_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_upvote_post();
                 handle_upvote_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "DOWNVOTE_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_downvote_post();
                 handle_downvote_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "UNDO_VOTE_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_undo_vote_post();
                 handle_undo_vote_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "UPVOTE_COMMENT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_upvote_comment();
                 handle_upvote_comment();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "DOWNVOTE_COMMENT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_downvote_comment();
                 handle_downvote_comment();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "UNDO_VOTE_COMMENT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_undo_vote_comment();
                 handle_undo_vote_comment();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "FOLLOW")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_follow();
                 handle_follow();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "UNFOLLOW")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_unfollow();
                 handle_unfollow();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "FOLLOWERS")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_followers();
                 handle_follower();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "FOLLOWING")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_following();
                 handle_following();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "SAVE")) {
+            interface_save();
             SAVE();
         }
         else if (IsWordEqualInsensitive(currentWord, "LOAD")) {
+            interface_load();
             LOAD();
         }
         else if (IsWordEqualInsensitive(currentWord, "SHOW_FEED")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
                 printf("do SHOW_FEED\n");
@@ -228,7 +290,9 @@ int main() {
         }
         else if (IsWordEqualInsensitive(currentWord, "TRENDING")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
                 printf("do TRENDING\n");
@@ -236,43 +300,66 @@ int main() {
         }
         else if (IsWordEqualInsensitive(currentWord, "SEARCH_USER")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_search_user();
                 handle_search_user();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "SEARCH_POST")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
-                handle_search_user();
+                interface_search_post();
+                handle_search_post();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "SEARCH_SUBGRODDIT")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_search_subgroddit();
                 handle_search_subgroddit();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "FRIEND_RECOMMENDATION")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
+                interface_friend_recommendation();
                 handle_friend_recommendation();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "HELP")) {
             if (!loggedIn) {
+                color(red);
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
+                color(reset);
             }
             else {
                 printf("do HELP\n");
             }
+        }
+        else if (IsWordEqual(currentWord, "ENABLE_HASHING")) {
+            handle_enable_hashing();
+        }
+        else if (IsWordEqual(currentWord, "ENABLE_ENCRYPTION")) {
+            handle_enable_encryption();
+        }
+        else if (IsWordEqual(currentWord, "DISABLE_ENCRYPTION")) {
+            handle_disable_encryption();
         }
         else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
             handle_enable_hashing();
@@ -284,7 +371,9 @@ int main() {
             handle_disable_encryption();
         }
         else {
+            color(red);
             printf("command invalid\n");
+            color(reset);
         }
     }
 
