@@ -26,4 +26,6 @@ void string_concat(char *hasil, int maxLength, const char *sumber);
 
 int dataString_strcmp(Data_string a, Word b);
 
+int string_isalnum(char c);
+
 #endif

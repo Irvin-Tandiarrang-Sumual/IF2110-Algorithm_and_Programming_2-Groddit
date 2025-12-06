@@ -132,3 +132,18 @@ int getIDVal(Word word) {
 
     return ret;
 }
+
+time_t parse_date_manual(char* date_str) {
+    struct tm tm = {0};
+    int year, month, day, hour, minute, second;
+    sscanf(date_str, "%d-%d-%d %d:%d:%d", &year, &month, &day, &hour, &minute, &second);
+    
+    tm.tm_year = year - 1900;
+    tm.tm_mon = month - 1;
+    tm.tm_mday = day;
+    tm.tm_hour = hour;
+    tm.tm_min = minute;
+    tm.tm_sec = second;
+    tm.tm_isdst = -1;
+    return mktime(&tm);
+}

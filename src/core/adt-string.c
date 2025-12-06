@@ -56,3 +56,9 @@ int dataString_strcmp(Data_string a, Word b){
     }
     return 1;
 }
+
+int string_isalnum(char c){
+    return (c >= '0' && c <= '9') ||  // Cek angka 0-9
+           (c >= 'A' && c <= 'Z') ||  // Cek Huruf Besar A-Z
+           (c >= 'a' && c <= 'z');    // Cek Huruf Kecil a-z
+}
