@@ -369,6 +369,8 @@ void handle_post() {
 
     push_back(&listPost, newData);
     trie_insert(trie[POSTS].root, postContent.buffer, subgrodditName.TabWord);
+    push(heapPostDes, newData, cmp_post_new_incr);
+    push(heapPostAsc, newData, cmp_post_new_decr);
 }
 
 int cmp_post_new_incr(void* a, void* b) {
@@ -1886,19 +1888,20 @@ void handle_show_feed(){
     Word w = currentWord;
     if( EndWord ){
         puts("Eror: command SHOW_FEED menerima 2 parameter!");
-        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        puts("SHOW_FEED [LATEST/NEWEST] [LIMIT]");
         return;
     }
 
     Heap *h = NULL;
     Comparator cmp;
+
     if( string_strcmp(w.TabWord,"LATEST") == 0 ){
-        *h = heapPostAsc;
-        cmp = (Comparator) cmp_asc;
+        h = heapPostDes; 
+        cmp = cmp_post_new_incr; 
     }
     else if( string_strcmp(w.TabWord,"NEWEST") == 0 ){
-        *h = heapPostDes;
-        cmp = (Comparator) cmp_des;
+        h = heapPostAsc;
+        cmp = cmp_post_new_decr;
     }
     else{
         puts("Eror: Parameter kedua harus bernilai LATEST / NEWEST");
@@ -1911,52 +1914,64 @@ void handle_show_feed(){
         puts("Eror: [LIMIT] harus bertipe INTEGER");
         return;
     }
+    
+    boolean validInt;
+    int limit = WordToInt(w, &validInt);
+    if( !validInt ){
+        puts("Eror: limit tidak valid");
+        return;
+    }
+    
+    if (limit <= 0) return;
 
     ADVWORD(' ');
     if( !EndWord ){
         puts("Eror: command SHOW_FEED hanya menerima 2 parameter!");
-        puts("SEARCH_SUBGRODDIT [LATEST/NEWEST] [LIMIT]");
+        puts("SHOW_FEED [LATEST/NEWEST] [LIMIT]");
         return;
     }
 
-    boolean temp;
-    int lim = WordToInt(w, &temp);
-    if( temp == false ){
-        puts("Eror: terjadi kesalahan saat memproses heap");
+    int currentHeapSize = h->count;
+    if (currentHeapSize == 0) {
+        printf("Feed kosong. Kamu belum mengikuti siapa pun.\n");
         return;
     }
 
-    if( lim > 1000 ){
-        puts("Eror: limit postingan adalah 1000");
-        return;
-    }
+    Post **tempArr = (Post**) malloc(currentHeapSize * sizeof(Post*));
+    int tempCount = 0;
+    int printCount = 0;
 
     puts("═════════════════════════════════════════");
-
-    if( h == &heapPostAsc ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username.buffer);
+    if( h == heapPostDes ) printf("Feed %s (sorted by LATEST - newest first)\n", curUser->username.buffer);
     else printf("Feed %s (sorted by NEWEST - latest first)\n", curUser->username.buffer);
-
     puts("═════════════════════════════════════════");
 
-    Post* save[lim];
-    int cnt = 0;
-    while(lim > 0 && h->count > 0 && cnt < 5){
-        save[cnt] = top(h);
-        pop(h, cmp); 
-        lim--;
-        if( curUser->following[save[cnt]->author_id] == 0 ) continue;
-        cnt++;
-        printf("%d. [P%03d] %s (%s) - oleh %s\n",
-            cnt,
-            save[cnt]->post_id, 
-            save[cnt]->title.buffer, 
-            save[cnt]->created_at.buffer, 
-            get_username_by_id(save[cnt]->author_id));
+    // Loop Pop
+    while(h->count > 0 && printCount < limit){
+        Post* p = top(h);
+        pop(h, cmp);
+        tempArr[tempCount++] = p;
+        if( curUser->following[p->author_id] == 1 ) {
+            printCount++;
+            char* authorName = get_username_by_id(p->author_id);
+            printf("%d. [P%03d] %s (%s) - oleh %s\n",
+                printCount,
+                p->post_id, 
+                p->title.buffer, 
+                p->created_at.buffer, 
+                authorName);
+        }
     }
 
-    for(int i = 0 ; i < cnt ; i++){
-        push(h, save[i], cmp);
+    if (printCount == 0) {
+        printf("Feed kosong. Tidak ada postingan dari teman yang kamu ikuti.\n");
     }
+
+    for(int i = 0 ; i < tempCount ; i++){
+        push(h, tempArr[i], cmp);
+    }
+
+    free(tempArr);
 }
 
 // =========================== TRENDING ================================

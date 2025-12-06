@@ -22,8 +22,8 @@ int subItr = 0;
 
 Trie trie[3] = {0};
 
-Heap heapPostAsc = { .data = NULL, .count = 0, .capacity = 0 };
-Heap heapPostDes = { .data = NULL, .count = 0, .capacity = 0 };
+Heap* heapPostAsc;
+Heap* heapPostDes;
 
 void invalidFunction(char* errorMsg) {
     printf("%s", errorMsg);
@@ -47,6 +47,8 @@ int main() {
     for (int i = 0; i < 3; i++) {
         trie[i].root = trie_create_node();
     }
+    heapPostAsc = create_heap(1005);
+    heapPostDes = create_heap(1005);
 
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");

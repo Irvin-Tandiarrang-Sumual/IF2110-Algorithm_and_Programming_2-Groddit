@@ -264,6 +264,16 @@ char* get_subgroddit_name(int id) {
     return NULL; 
 }
 
+int cmp_post_new_incr(void* a, void* b) {
+    Post* A = (Post*)a;
+    Post* B = (Post*)b;
+    return string_strcmp(A->created_at.buffer, B->created_at.buffer);
+}
+
+int cmp_post_new_decr(void* a, void* b) {
+    return cmp_post_new_incr(b, a);
+}
+
 boolean loadPost(char* filename) {
     STARTKATAPARSE(filename);
     if (endKataParse) {
@@ -311,6 +321,8 @@ boolean loadPost(char* filename) {
         Post* hasil = (Post*) malloc(sizeof(Post));
         *hasil = temp;
         push_back(&listPost, hasil);
+        push(heapPostDes, hasil, cmp_post_new_incr);
+        push(heapPostAsc, hasil, cmp_post_new_decr);
     }
 
     return true;
