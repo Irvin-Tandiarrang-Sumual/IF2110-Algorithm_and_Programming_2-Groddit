@@ -1,5 +1,8 @@
 #ifndef LOAD_H
 #define LOAD_H
+#include "boolean.h"
+
+extern boolean initLoad;
 
 boolean loadComment(char* filename);
 boolean loadSocial(char* filename);

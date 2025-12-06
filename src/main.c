@@ -8,6 +8,8 @@ List listVoting     = NULL;
 List listPost       = NULL;
 List listUser       = NULL;
 
+boolean initLoad = true;
+
 boolean loggedIn = false;
 int userCount = 0;
 User *curUser = NULL;
@@ -35,6 +37,10 @@ int main() {
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
 
     boolean running = true;
+
+    while (initLoad) {
+        LOAD();
+    }
 
     while (running) {
         printf(">>> ");
