@@ -660,6 +660,7 @@ void handle_undo_vote_comment(){
 }
 
 // ======================= SOCIAL ==============================
+// TODO : add to LOAD
 void handle_follow(){
     if( !loggedIn ){
         printf("Anda belum login! Silahkan login terlebih dahulu.\n");
@@ -814,6 +815,8 @@ void handle_friend_recommendation(){
     recommendation(curUser);
 }
 
+// ================================ ADVANCED SEARCH =====================================
+// TODO : add trie push to LOAD REGISTER POST CREATE_SUBGRODDIT
 void handle_search_user(){
     ADVWORD(' ');
     Word w = currentWord;
@@ -876,6 +879,7 @@ void handle_search_post(){
 
 
 // ======================= FEED ==============================
+// TODO : add heap push to POST and LOAD
 int cmp_asc(const Data_string *a, const Data_string *b) {
     return string_strcmp(a->buffer, b->buffer);
 }
@@ -948,10 +952,11 @@ void handle_show_feed(){
 
     Post* save[lim];
     int cnt = 0;
-    while(lim > 0 && h->count > 0){
+    while(lim > 0 && h->count > 0 && cnt < 5){
         save[cnt] = top(h);
         pop(h, cmp); 
         lim--;
+        if( curUser->following[save[cnt]->author_id] == 0 ) continue;
         cnt++;
         printf("%d. [P%03d] %s (%s) - oleh %s\n",
             cnt,
