@@ -320,6 +320,7 @@ int main() {
             }
             else {
                 handle_show_feed();
+                clearPita();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "TRENDING")) {
@@ -330,6 +331,7 @@ int main() {
             }
             else {
                 handle_trending();
+                clearPita();
             }
         }
         else if (IsWordEqualInsensitive(currentWord, "SEARCH_USER")) {
