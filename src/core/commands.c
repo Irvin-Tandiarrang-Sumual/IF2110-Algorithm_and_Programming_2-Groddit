@@ -503,7 +503,8 @@ void handle_delete_post() {
     } else if (string_strcmp(confimation.TabWord, "Y") == 0 || string_strcmp(confimation.TabWord, "y") == 0) {
         // Hapus post
         delete_post_by_id(&listPost, pID);
-
+        delete_post_from_heap(heapPostAsc, pID, (Comparator)cmp_post_new_decr);
+        delete_post_from_heap(heapPostDes, pID, (Comparator)cmp_post_new_incr);
         // Hapus semua komen yang related juga
         delete_all_comments_by_post_id(&listComment, pID);
 
