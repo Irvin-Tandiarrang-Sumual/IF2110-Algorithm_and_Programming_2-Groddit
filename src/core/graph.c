@@ -358,3 +358,55 @@ Post* pop(Heap *h, Comparator cmp) {
 
     return root;
 }
+
+void delete_post_from_heap(Heap *h, int postID, Comparator cmp) {
+    if (h->count == 0) return;
+
+    int idx = -1;
+    for (int i = 1; i <= h->count; i++) {
+        if (h->data[i]->post_id == postID) {
+            idx = i;
+            break;
+        }
+    }
+
+    if (idx == -1) return;
+
+    h->data[idx] = h->data[h->count];
+    
+    h->count--;
+
+    if (idx > h->count) return;
+
+    int current = idx;
+    boolean shifted_up = false;
+
+    while (current > 1) {
+        int parent = current / 2;
+        if (cmp(h->data[current], h->data[parent]) > 0) {
+            swap(&h->data[current], &h->data[parent]);
+            current = parent;
+            shifted_up = true;
+        } else {
+            break;
+        }
+    }
+
+    if (shifted_up) return;
+
+    current = idx;
+    while (2 * current <= h->count) {
+        int child = 2 * current;
+        
+        if (child < h->count && cmp(h->data[child + 1], h->data[child]) > 0) {
+            child++;
+        }
+
+        if (cmp(h->data[child], h->data[current]) > 0) {
+            swap(&h->data[current], &h->data[child]);
+            current = child;
+        } else {
+            break;
+        }
+    }
+}

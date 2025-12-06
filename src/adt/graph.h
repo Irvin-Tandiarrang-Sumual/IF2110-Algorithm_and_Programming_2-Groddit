@@ -79,4 +79,6 @@ void push(Heap *h, Post *p, Comparator cmp);
 
 Post* pop(Heap *h, Comparator cmp);
 
+void delete_post_from_heap(Heap *h, int postID, Comparator cmp);
+
 #endif
