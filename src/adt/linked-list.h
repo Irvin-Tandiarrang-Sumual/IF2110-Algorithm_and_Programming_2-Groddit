@@ -62,4 +62,6 @@ void list_print(List list);
 
 char* get_username_by_id(int target_id);
 
+void clear_list(List* l);
+
 #endif
