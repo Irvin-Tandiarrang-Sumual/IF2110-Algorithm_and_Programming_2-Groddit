@@ -21,6 +21,9 @@ int subItr = 0;
 
 Trie trie[3] = {0};
 
+Heap heapPostAsc = { .data = NULL, .count = 0, .capacity = 0 };
+Heap heapPostDes = { .data = NULL, .count = 0, .capacity = 0 };
+
 void invalidFunction(char* errorMsg) {
     printf("%s", errorMsg);
     while (!EndWord) {
