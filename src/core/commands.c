@@ -379,7 +379,7 @@ void handle_post() {
     printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!\n", postID, subgrodditName.TabWord);
 
     push_back(&listPost, newData);
-    trie_insert(trie[POSTS].root, postContent.buffer, subgrodditName.TabWord);
+    trie_insert(trie[POSTS].root, postTitle.buffer, subgrodditName.TabWord);
     push(heapPostDes, newData, (Comparator)cmp_post_new_incr);
     push(heapPostAsc, newData, (Comparator)cmp_post_new_decr);
 }

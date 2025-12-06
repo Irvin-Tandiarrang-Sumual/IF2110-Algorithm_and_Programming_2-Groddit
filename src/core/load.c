@@ -306,7 +306,7 @@ boolean loadPost(char* filename) {
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.content, currentKataParse);
-        trie_insert(trie[POSTS].root, temp.content.buffer, get_subgroddit_name(temp.subgroddit_id));
+        trie_insert(trie[POSTS].root, temp.title.buffer, get_subgroddit_name(temp.subgroddit_id));
         ADVKATAPARSE();
 
         dataStringFromKataParse(&temp.created_at, currentKataParse);
