@@ -169,12 +169,20 @@ void handle_logout() {
     loggedIn = false;
 }
 
-void handle_quit() {
+// ======================================= F02 =======================================
+// Feature: Exit / Quit
+// ===================================================================================
+
+void handle_quit(){
     puts("Anda telah keluar dari program Groddit.\n");
     exit(0);
 }
 
-void handle_profile() {
+// ======================================= F04 =======================================
+// Feature: User Profile
+// ===================================================================================
+
+void handle_profile(){
     // Get input name
     ADVWORD(' ');
     if (EndWord) {
@@ -229,6 +237,64 @@ void handle_post() {
     // Command : POST;
     if (!loggedIn) {
         printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    printf("Masukkan nama Subgroddit: ");
+
+    STARTWORD(' ');
+    // cek di list subgroddit ada atau engga
+    Word subgrodditName = currentWord;
+
+    ADVWORD(' ');
+    if (!EndWord) {
+        puts("Error : command POST tidak menerima parameter!");
+        puts("POST");
+        return;
+    }
+    int subgroddit_id = find_subgroddit_id_by_name(subgrodditName.TabWord);
+    // -1 not found
+    if (subgroddit_id == -1) {
+        // kalo ga ada minta buat dulu
+        printf("Subgroddit %s belum ditemukan!\nGunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya\n", subgrodditName.TabWord);
+        return;
+    }
+
+    printf("Masukkan judul post: ");
+    Data_string postTitle;
+    START();
+    InputToDataString(&postTitle);
+
+    printf("Masukkan konten post: ");
+    Data_string postContent;
+    START();
+    InputToDataString(&postContent);
+
+    int postID = new_post_id();
+
+    // sisa masukkan ke list post
+    Post *newData = malloc(sizeof(Post));
+    if (newData == NULL) {
+        printf("Error: gagal mengalokasikan memori untuk post.\n");
+        return;
+    }
+    *newData = createPost(postID, subgroddit_id, curUser->user_id, postTitle.buffer,
+        postContent.buffer, make_created_at_string(), 0, 0);
+    
+    // pesan sukses
+    printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!\n", postID, subgrodditName.TabWord);
+
+    push_back(&listPost, newData);
+
+}
+// ======================================= F08 =======================================
+// Feature: Voting (Upvote / Downvote / Undo)
+// ===================================================================================
+
+void handle_upvote_post(){
+    if( loggedIn == true ){
+        printf("Anda tidak dapat melakukan registrasi karena");
+        printf("telah login sebagai %s\n", curUser->username);
         return;
     }
 
@@ -891,9 +957,19 @@ void handle_upvote_comment() {
     }
 
     ADVWORD(' ');
-    if (EndWord) {
-        puts("Eror: command UPVOTE_COMMENT hanya menerima 1 parameter!");
-        puts("UPVOTE_COMMENT [COMMENT_ID]");
+    if( EndWord ){
+        puts("Eror: command UPVOTE_COMMENT menerima 2 parameter!");
+        puts("UPVOTE_COMMENT [POST_ID] [COMMENT_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UPVOTE_COMMENT menerima 2 parameter!");
+        puts("UPVOTE_COMMENT [POST_ID] [COMMENT_ID]");
         return;
     }
 
@@ -901,9 +977,9 @@ void handle_upvote_comment() {
     int  cID       = getIDVal(commentID);
 
     ADVWORD(' ');
-    if (!EndWord) {
-        puts("Eror: command UPVOTE_COMMENT hanya menerima 1 parameter!");
-        puts("UPVOTE_COMMENT [COMMENT_ID]");
+    if( !EndWord ){
+        puts("Eror: command UPVOTE_COMMENT hanya menerima 2 parameter!");
+        puts("UPVOTE_COMMENT [POST_ID] [COMMENT_ID]");
         return;
     }
 
@@ -1118,3 +1194,155 @@ void handle_disable_encryption() {
     }
 }
 
+void handle_undo_vote_post(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    Word postID = currentWord;
+    int pID = getIDVal(postID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_POST hanya menerima 1 parameter!");
+        puts("UNDO_POST [POST_ID]");
+        return;
+    }
+
+    // Cari Post
+    List tempPost = listPost;
+    while( tempPost != NULL ){
+        if( POST(tempPost)->post_id == pID) break;
+        tempPost = tempPost->next;
+    }
+
+    if( tempPost == NULL ){
+        printf("Post dengan ID %s tidak ditemukan!\n", postID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == pID && VOTING(curr)->target_type == POST ) {
+            
+            found = true;
+            
+            // Kembalikan counter pada Post
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                POST(tempPost)->upvotes -= 1;
+            } else {
+                POST(tempPost)->downvotes -= 1;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            // Dealokasi memori
+            free(curr->info);
+            free(curr);
+            
+            printf("Vote pada post [P%03d] berhasil dibatalkan.\n", pID);
+            break; 
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada post [P%03d].\n", pID);
+    }
+}
+
+void handle_undo_vote_comment(){
+    if( !loggedIn ){
+        printf("Anda belum login! Silahkan login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD(' ');
+    if( EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    Word commentID = currentWord;
+    int cID = getIDVal(commentID);
+
+    ADVWORD(' ');
+    if( !EndWord ){
+        puts("Eror: command UNDO_COMMENT hanya menerima 1 parameter!");
+        puts("UNDO_COMMENT [COMMENT_ID]");
+        return;
+    }
+
+    // Cari Comment
+    List tempComment = listComment;
+    while( tempComment != NULL ){
+        if( COMMENT(tempComment)->comment_id == cID) break;
+        tempComment = tempComment->next;
+    }
+
+    if( tempComment == NULL ){
+        printf("Comment dengan ID %s tidak ditemukan!\n", commentID.TabWord);
+        return;
+    }
+
+    // Cari Voting di listVoting dan Hapus
+    List prev = NULL;
+    List curr = listVoting;
+    boolean found = false;
+
+    while( curr != NULL ){
+        // Cek kecocokan
+        if( VOTING(curr)->user_id == curUser->uID && VOTING(curr)->target_id == cID && VOTING(curr)->target_type == COMMENT ) {
+            
+            found = true;
+            
+            // Kembalikan counter pada Comment
+            if( VOTING(curr)->vote_type == UPVOTE ){
+                COMMENT(tempComment)->upvotes -= 1;
+            } else { // DOWNVOTE
+                COMMENT(tempComment)->downvotes -= 1;
+            }
+
+            // Hapus entry
+            if( prev == NULL ){
+                listVoting = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+
+            free(curr->info);
+            free(curr);
+            
+            printf("Vote pada comment [C%03d] berhasil dibatalkan.\n", cID);
+            break;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if( !found ){
+        printf("Anda belum memberikan vote pada comment [C%03d].\n", cID);
+    }
+}
