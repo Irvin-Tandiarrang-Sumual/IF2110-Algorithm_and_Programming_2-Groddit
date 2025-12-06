@@ -2,12 +2,13 @@
 #ifndef ADT_STRING_H
 #define ADT_STRING_H
 #define MAX_SIZE 256 // adjust later
-#include "../adt/mesinkata.h"
 
 typedef struct Data_string {
     char buffer[MAX_SIZE];
     int length;
 } Data_string;
+
+#include "mesinkata.h"
 
 void  copy(Data_string* result, const char* str);
 

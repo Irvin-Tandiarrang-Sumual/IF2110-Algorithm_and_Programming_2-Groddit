@@ -3,10 +3,10 @@
 
 #include "../adt/linked-list.h"
 
+// WARN : changed comparator to comparatorlist
+typedef int (*ComparatorList)(void* a, void* b);
 
-typedef int (*Comparator)(void* a, void* b);
-
-void list_sort(List* l, Comparator cmp);
+void list_sort(List* l, ComparatorList cmp);
 
 int min(int a,int b);
 

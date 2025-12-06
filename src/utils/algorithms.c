@@ -1,6 +1,7 @@
 #include "algorithms.h"
 
-void list_sort(List* l, Comparator cmp) {
+// WARN : changed comparator to comparatorlist
+void list_sort(List* l, ComparatorList cmp) {
     List head = *l;
 
     int len = length(*l);

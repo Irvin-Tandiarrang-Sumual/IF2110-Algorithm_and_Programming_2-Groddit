@@ -1,6 +1,8 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
+#include "adt-string.h"
+
 // ================= DEFINISI STRUKTUR =================
 typedef void (*CommandHandler)(void); 
 
