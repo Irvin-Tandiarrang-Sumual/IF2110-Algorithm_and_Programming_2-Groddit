@@ -52,20 +52,20 @@ int main() {
             continue;
         }
 
-        if (IsWordEqual(currentWord, "REGISTER")) {
+        if (IsWordEqualInsensitive(currentWord, "REGISTER")) {
             handle_register();
         }
-        else if (IsWordEqual(currentWord, "LOGIN")) {
+        else if (IsWordEqualInsensitive(currentWord, "LOGIN")) {
             handle_login();
         }
-        else if (IsWordEqual(currentWord, "LOGOUT")) {
+        else if (IsWordEqualInsensitive(currentWord, "LOGOUT")) {
             handle_logout();
         }
-        else if (IsWordEqual(currentWord, "QUIT")) {
+        else if (IsWordEqualInsensitive(currentWord, "QUIT")) {
             handle_quit();
             running = false;
         }
-        else if (IsWordEqual(currentWord, "PROFILE")) {
+        else if (IsWordEqualInsensitive(currentWord, "PROFILE")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -73,7 +73,7 @@ int main() {
                 handle_profile();
             }
         }
-        else if (IsWordEqual(currentWord, "POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -81,7 +81,7 @@ int main() {
                 handle_post();
             }
         }
-        else if (IsWordEqual(currentWord, "VIEW_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "VIEW_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -89,7 +89,7 @@ int main() {
                 handle_view_post();
             }
         }
-        else if (IsWordEqual(currentWord, "DELETE_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "DELETE_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -97,7 +97,7 @@ int main() {
                 handle_delete_post();
             }
         }
-        else if (IsWordEqual(currentWord, "CREATE_SUBGRODDIT")) {
+        else if (IsWordEqualInsensitive(currentWord, "CREATE_SUBGRODDIT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -105,7 +105,7 @@ int main() {
                 handle_create_subgroddit();
             }
         }
-        else if (IsWordEqual(currentWord, "VIEW_SUBGRODDIT")) {
+        else if (IsWordEqualInsensitive(currentWord, "VIEW_SUBGRODDIT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -113,7 +113,7 @@ int main() {
                 handle_view_subgroddit();
             }
         }
-        else if (IsWordEqual(currentWord, "COMMENT")) {
+        else if (IsWordEqualInsensitive(currentWord, "COMMENT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -121,7 +121,7 @@ int main() {
                 handle_comment();
             }
         }
-        else if (IsWordEqual(currentWord, "DELETE_COMMENT")) {
+        else if (IsWordEqualInsensitive(currentWord, "DELETE_COMMENT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -129,7 +129,7 @@ int main() {
                 handle_delete_comment();
             }
         }
-        else if (IsWordEqual(currentWord, "UPVOTE_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "UPVOTE_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -137,7 +137,7 @@ int main() {
                 handle_upvote_post();
             }
         }
-        else if (IsWordEqual(currentWord, "DOWNVOTE_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "DOWNVOTE_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -145,7 +145,7 @@ int main() {
                 handle_downvote_post();
             }
         }
-        else if (IsWordEqual(currentWord, "UNDO_VOTE_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "UNDO_VOTE_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -153,7 +153,7 @@ int main() {
                 handle_undo_vote_post();
             }
         }
-        else if (IsWordEqual(currentWord, "UPVOTE_COMMENT")) {
+        else if (IsWordEqualInsensitive(currentWord, "UPVOTE_COMMENT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -161,7 +161,7 @@ int main() {
                 handle_upvote_comment();
             }
         }
-        else if (IsWordEqual(currentWord, "DOWNVOTE_COMMENT")) {
+        else if (IsWordEqualInsensitive(currentWord, "DOWNVOTE_COMMENT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -169,7 +169,7 @@ int main() {
                 handle_downvote_comment();
             }
         }
-        else if (IsWordEqual(currentWord, "UNDO_VOTE_COMMENT")) {
+        else if (IsWordEqualInsensitive(currentWord, "UNDO_VOTE_COMMENT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -177,7 +177,7 @@ int main() {
                 handle_undo_vote_comment();
             }
         }
-        else if (IsWordEqual(currentWord, "FOLLOW")) {
+        else if (IsWordEqualInsensitive(currentWord, "FOLLOW")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -185,7 +185,7 @@ int main() {
                 handle_follow();
             }
         }
-        else if (IsWordEqual(currentWord, "UNFOLLOW")) {
+        else if (IsWordEqualInsensitive(currentWord, "UNFOLLOW")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -193,7 +193,7 @@ int main() {
                 handle_unfollow();
             }
         }
-        else if (IsWordEqual(currentWord, "FOLLOWERS")) {
+        else if (IsWordEqualInsensitive(currentWord, "FOLLOWERS")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -201,7 +201,7 @@ int main() {
                 handle_follower();
             }
         }
-        else if (IsWordEqual(currentWord, "FOLLOWING")) {
+        else if (IsWordEqualInsensitive(currentWord, "FOLLOWING")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -209,13 +209,13 @@ int main() {
                 handle_following();
             }
         }
-        else if (IsWordEqual(currentWord, "SAVE")) {
+        else if (IsWordEqualInsensitive(currentWord, "SAVE")) {
             SAVE();
         }
-        else if (IsWordEqual(currentWord, "LOAD")) {
+        else if (IsWordEqualInsensitive(currentWord, "LOAD")) {
             LOAD();
         }
-        else if (IsWordEqual(currentWord, "SHOW_FEED")) {
+        else if (IsWordEqualInsensitive(currentWord, "SHOW_FEED")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -223,7 +223,7 @@ int main() {
                 printf("do SHOW_FEED\n");
             }
         }
-        else if (IsWordEqual(currentWord, "TRENDING")) {
+        else if (IsWordEqualInsensitive(currentWord, "TRENDING")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -231,7 +231,7 @@ int main() {
                 printf("do TRENDING\n");
             }
         }
-        else if (IsWordEqual(currentWord, "SEARCH_USER")) {
+        else if (IsWordEqualInsensitive(currentWord, "SEARCH_USER")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -239,7 +239,7 @@ int main() {
                 handle_search_user();
             }
         }
-        else if (IsWordEqual(currentWord, "SEARCH_POST")) {
+        else if (IsWordEqualInsensitive(currentWord, "SEARCH_POST")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -247,7 +247,7 @@ int main() {
                 handle_search_user();
             }
         }
-        else if (IsWordEqual(currentWord, "SEARCH_SUBGRODDIT")) {
+        else if (IsWordEqualInsensitive(currentWord, "SEARCH_SUBGRODDIT")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -255,7 +255,7 @@ int main() {
                 handle_search_subgroddit();
             }
         }
-        else if (IsWordEqual(currentWord, "FRIEND_RECOMMENDATION")) {
+        else if (IsWordEqualInsensitive(currentWord, "FRIEND_RECOMMENDATION")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -263,7 +263,7 @@ int main() {
                 handle_friend_recommendation();
             }
         }
-        else if (IsWordEqual(currentWord, "HELP")) {
+        else if (IsWordEqualInsensitive(currentWord, "HELP")) {
             if (!loggedIn) {
                 invalidFunction("Mohon lakukan login terlebih dahulu\n");
             }
@@ -271,13 +271,13 @@ int main() {
                 printf("do HELP\n");
             }
         }
-        else if (IsWordEqual(currentWord, "ENABLE_HASHING")) {
+        else if (IsWordEqualInsensitive(currentWord, "ENABLE_HASHING")) {
             handle_enable_hashing();
         }
-        else if (IsWordEqual(currentWord, "ENABLE_ENCRYPTION")) {
+        else if (IsWordEqualInsensitive(currentWord, "ENABLE_ENCRYPTION")) {
             handle_enable_encryption();
         }
-        else if (IsWordEqual(currentWord, "DISABLE_ENCRYPTION")) {
+        else if (IsWordEqualInsensitive(currentWord, "DISABLE_ENCRYPTION")) {
             handle_disable_encryption();
         }
         else {
