@@ -44,6 +44,10 @@ int main() {
     initSecurity();
     parseContentModerationConfig();
     interface_welcome();
+    for (int i = 0; i < 3; i++) {
+        trie[i].root = trie_create_node();
+    }
+
     printf("SELAMAT DATANG DI GRODDIT\n");
     printf("TEKAN HELP JIKA BUTUH BANTUAN\n");
 

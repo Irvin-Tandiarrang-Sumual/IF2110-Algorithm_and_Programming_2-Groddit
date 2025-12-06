@@ -111,6 +111,7 @@ void handle_register() {
         created_at                 // char* created_at (User.created_at)
     );
 
+    trie_insert(trie[NAME].root, usernameInput.TabWord, NULL);
     push_back(&listUser, newUser);
     printf("Akun dengan username %s berhasil didaftarkan! "
            "Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n",
@@ -367,7 +368,7 @@ void handle_post() {
     printf("Post berhasil dibuat dengan ID : [P%03d] di Subgroddit %s!\n", postID, subgrodditName.TabWord);
 
     push_back(&listPost, newData);
-
+    trie_insert(trie[POSTS].root, postContent.buffer, subgrodditName.TabWord);
 }
 
 int cmp_post_new_incr(void* a, void* b) {
@@ -716,6 +717,7 @@ void handle_create_subgroddit() {
     int id = new_subgroddit_id();
     Subgroddit *s = createSubgroddit(id, name);
     push_back(&listSubgroddit, s);
+    trie_insert(trie[SUB].root, name, NULL);
 
     printf("Subgroddit %s berhasil dibuat!\n", name);
     printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
