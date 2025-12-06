@@ -493,3 +493,19 @@ char* get_username_by_id(int target_id) {
     }
     return "Unknown User"; 
 }
+
+void clear_list(List* l) {
+    Address p = *l;
+    Address temp;
+ 
+    while (p != NULL) {
+        temp = p; 
+        p = p->next;
+ 
+        if (temp->info != NULL) {
+            free(temp->info); 
+        }
+        free(temp);
+    }
+    *l = NULL;
+}
