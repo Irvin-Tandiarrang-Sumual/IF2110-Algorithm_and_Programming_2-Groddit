@@ -242,9 +242,12 @@ void handle_profile() {
     }
 
     int followersCount = 0, followingCount = 0;
-    for (int i = 0; i < MAXUSER; i++) {
-        if (USER(l)->follower[i] != NULL) followersCount++;
-        if (USER(l)->following[i] != NULL) followingCount++;
+    Address s = listSocial;
+    while (s != NULL) {
+        Social *so = SOCIAL(s);
+        if (so->following_id == USER(l)->user_id) followersCount++; 
+        if (so->follower_id == USER(l)->user_id) followingCount++; 
+        s = s->next;
     }
 
     printf("Posts: %d\n", postsCount);
@@ -252,7 +255,7 @@ void handle_profile() {
     printf("Followers: %d\n", followersCount);
     printf("Following: %d\n", followingCount);
 
-    if (curUser != NULL && curUser->following[USER(l)->uID]) {
+    if (curUser != NULL && curUser->following[USER(l)->uID] != NULL) {
         printf("\nAnda mengikuti pengguna ini.\n");
     } else {
         printf("\nAnda tidak mengikuti pengguna ini.\n");
@@ -269,7 +272,7 @@ void handle_profile() {
     printf("Post Terbaru:\n");
     int idx = 1;
     Node *qq = userPosts;
-    while (qq != NULL && idx <= 10) { 
+    while (qq != NULL && idx <= 3) { 
         Post *ppost = POST(qq);
         printf("%d. [%s] %s (%d↑)\n", idx,
                find_subgroddit_name_by_id(ppost->subgroddit_id),
