@@ -21,7 +21,8 @@
 #include "save.h"
 #include "load.h"
 #include "commands.h"
-
+#include "security.h"
+#include "content-moderation.h"
 
 
 #endif

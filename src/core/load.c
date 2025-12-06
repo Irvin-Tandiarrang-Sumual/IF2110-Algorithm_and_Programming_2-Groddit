@@ -2,6 +2,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "../adt/include-all.h"
+#include "../adt/security.h"
 
 extern boolean loggedIn;
 
@@ -205,6 +206,7 @@ boolean loadSubgroddit(char* filename) {
         Subgroddit* hasil = (Subgroddit*) malloc(sizeof(Subgroddit));
         *hasil = temp;
         push_back(&listSubgroddit, hasil);
+        subItr++;
     }
 
     return true;
@@ -336,6 +338,9 @@ boolean loadUser(char* filename) {
             temp.following[i] = NULL;
         }
 
+        /* ensure uID is initialized so array indexing by uID is valid */
+        temp.uID = temp.user_id;
+
         User* hasil = (User*) malloc(sizeof(User));
         *hasil = temp;
         push_back(&listUser, hasil);
@@ -343,6 +348,37 @@ boolean loadUser(char* filename) {
     }
 
     return true;
+}
+
+static User* findUserById(int id) {
+    List it = listUser;
+    while (it != NULL) {
+        User* u = USER(it);
+        if (u != NULL && u->user_id == id) {
+            return u;
+        }
+        it = it->next;
+    }
+    return NULL;
+}
+
+static void applySocialMappings() {
+    List s = listSocial;
+    while (s != NULL) {
+        Social* so = SOCIAL(s);
+        if (so != NULL) {
+            User* follower = findUserById(so->follower_id);
+            User* following = findUserById(so->following_id);
+            if (follower != NULL && following != NULL) {
+                /* guard bounds */
+                if (follower->uID >= 0 && follower->uID < MAXUSER && following->uID >= 0 && following->uID < MAXUSER) {
+                    follower->following[following->uID] = following;
+                    following->follower[follower->uID] = follower;
+                }
+            }
+        }
+        s = s->next;
+    }
 }
 
 boolean LOAD() {
@@ -363,7 +399,11 @@ boolean LOAD() {
     char pathPost[600];
     char pathUser[600];
 
-    printf("Masukkan nama folder yang hendak dimuat.\n");
+    if (initLoad) {
+        printf("Masukkan folder konfigurasi untuk dimuat: ");
+    } else {
+        printf("Masukkan nama folder yang hendak dimuat.\n");
+    }
 
     STARTWORD(' ');
 
@@ -406,11 +446,18 @@ boolean LOAD() {
         return false;
     }
 
-    printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
-    printf("Mohon tunggu...\n");
-    printf("1...\n");
-    printf("2...\n");
-    printf("3...\n\n");
+    if (!loadSecurityMetadata(namaFolder)) {
+        printf("\nGagal load data keamanan\n\n");
+        return false;
+    }
+
+    if (!initLoad) {
+        printf("\nAnda akan melakukan pemuatan dari %s.\n\n", namaFolder);
+        printf("Mohon tunggu...\n");
+        printf("1...\n");
+        printf("2...\n");
+        printf("3...\n\n");
+    }
 
     pathComment[0] = '\0';
     string_concat(pathComment, sizeof(pathComment), folderPath);
@@ -436,6 +483,21 @@ boolean LOAD() {
     string_concat(pathUser, sizeof(pathUser), folderPath);
     string_concat(pathUser, sizeof(pathUser), "/user.csv");
 
+    if (encryptEnabled) {
+        boolean berhasilDekripsi = true;
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathComment);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathSocial);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathSubgroddit);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathVoting);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathPost);
+        berhasilDekripsi = berhasilDekripsi && dekripsiFile(pathUser);
+
+        if (!berhasilDekripsi) {
+            printf("Gagal dekripsi file\n\n");
+            return false;
+        }
+    }
+
     listComment = NULL;
     listSocial = NULL;
     listSubgroddit = NULL;
@@ -453,7 +515,30 @@ boolean LOAD() {
         loadUser(pathUser);
 
     if (success) {
-        printf("Pemuatan selesai!\n\n");
+        applySocialMappings();
+    }
+
+    if (encryptEnabled) {
+        boolean berhasilEnkripsi = true;
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathComment);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSocial);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathSubgroddit);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathVoting);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathPost);
+        berhasilEnkripsi = berhasilEnkripsi && enkripsiFile(pathUser);
+
+        if (!berhasilEnkripsi) {
+            printf("Gagal enkripsi file\n\n");
+        }
+    }
+
+    if (success) {
+        if (initLoad) {
+            printf("File konfigurasi berhasil dimuat!\n\n");
+            initLoad = false;
+        } else {
+            printf("Pemuatan selesai!\n\n");
+        }
     }
     else {
         printf("Pemuatan gagal!\n\n");

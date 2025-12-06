@@ -32,16 +32,19 @@ Social createSocial(int follower_id, int following_id) {
     return temp;
 }
 
-Subgroddit createSubgroddit(int subgroddit_id, char* name) {
-    Subgroddit temp;
-
-    temp.subgroddit_id = subgroddit_id;
-
-    if (name != NULL) {
-        copy(&temp.name, name);
+Subgroddit* createSubgroddit(int subgroddit_id, const char* name) {
+    Subgroddit *temp = (Subgroddit *) malloc(sizeof(Subgroddit));
+    if (temp != NULL) {
+        temp->subgroddit_id = subgroddit_id;
+        copy(&temp->name, name);
     }
-
     return temp;
+}
+
+void SubgrodditDestroy(Subgroddit *s) {
+    if (s != NULL) {
+        free(s);
+    }
 }
 
 User createUser(int user_id, char* username, char* password, int karma,
@@ -130,5 +133,22 @@ int getIDVal(Word word) {
         ret += 100 * (word.TabWord[len - 3] - '0');
     }
 
+    if (len > 0 && word.TabWord[0] == '-') {
+        ret = -ret;
+    }
+
     return ret;
+}
+
+time_t parse_date(char* date_str) {
+    struct tm t = {0};
+
+    t.tm_year = (date_str[0] - '0') * 1000 + (date_str[1] - '0') * 100 + (date_str[2] - '0') * 10 + (date_str[3] - '0') - 1900;
+    t.tm_mon  = (date_str[5] - '0') * 10 + (date_str[6] - '0') - 1;
+    t.tm_mday = (date_str[8] - '0') * 10 + (date_str[9] - '0');
+    t.tm_hour = (date_str[11] - '0') * 10 + (date_str[12] - '0');
+    t.tm_min  = (date_str[14] - '0') * 10 + (date_str[15] - '0');
+    t.tm_sec  = (date_str[17] - '0') * 10 + (date_str[18] - '0');
+
+    return mktime(&t);
 }

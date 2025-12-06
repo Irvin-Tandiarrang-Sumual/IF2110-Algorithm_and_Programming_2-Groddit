@@ -31,6 +31,7 @@ void follow(User *user, User *other) {
 
     user->following[other->uID] = other;
     other->follower[user->uID] = user;
+    printf("Anda sekarang mengikuti %s.\n", other->username.buffer);
 }
 
 void unfollow(User *user, User *other) {
@@ -42,6 +43,7 @@ void unfollow(User *user, User *other) {
 
     user->following[other->uID] = NULL;
     other->follower[user->uID] = NULL;
+    printf("Anda berhenti mengikuti %s.\n", other->username.buffer);
 }
 
 void display_followers(User *user) {
@@ -258,4 +260,78 @@ void trie_generate_suffix(TrieNode *t, List *l, char *pref) {
             free(dataToFree);
         }
     }
+}
+
+// ============================ HEAP ===============================
+// TODO : initate heap with capacity 1000
+Heap* create_heap(int capacity) {
+    Heap *h = (Heap*) malloc(sizeof(Heap));
+    h->data = (Post**) malloc(sizeof(Post*) * (capacity + 1));
+    h->count = 0;
+    h->capacity = capacity;
+    return h;
+}
+
+Post* top(Heap *h) {
+    if (h->count == 0) return NULL;
+    return h->data[1];
+}
+
+void swap(Post **a, Post **b) {
+    Post *temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+void push(Heap *h, Post *p, Comparator cmp) {
+    if (h->count == h->capacity) {
+        h->capacity *= 2;
+        h->data = (Post**) realloc(h->data, sizeof(Post*) * (h->capacity + 1));
+    }
+
+    h->count++;
+    int current = h->count;
+    h->data[current] = p;
+
+    while (current > 1) {
+        int parent = current / 2;
+        if (cmp(h->data[current], h->data[parent]) > 0) {
+            swap(&h->data[current], &h->data[parent]);
+            current = parent;
+        } else {
+            break;
+        }
+    }
+}
+
+Post* pop(Heap *h, Comparator cmp) {
+    if (h->count == 0) return NULL;
+
+    Post *root = h->data[1];
+    h->data[1] = h->data[h->count];
+    h->count--;
+
+    int current = 1;
+    while (2 * current <= h->count) {
+        int left = 2 * current;
+        int right = 2 * current + 1;
+        int largest = current;
+
+        if (left <= h->count && cmp(h->data[left], h->data[largest]) > 0) {
+            largest = left;
+        }
+
+        if (right <= h->count && cmp(h->data[right], h->data[largest]) > 0) {
+            largest = right;
+        }
+
+        if (largest != current) {
+            swap(&h->data[current], &h->data[largest]);
+            current = largest;
+        } else {
+            break;
+        }
+    }
+
+    return root;
 }

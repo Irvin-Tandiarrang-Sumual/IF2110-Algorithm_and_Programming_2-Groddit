@@ -8,6 +8,8 @@ typedef struct Data_string {
     int length;
 } Data_string;
 
+#include "mesinkata.h"
+
 void  copy(Data_string* result, const char* str);
 
 int string_strcmp(char* a,char* b);
@@ -24,4 +26,9 @@ void string_copyStringToString(char *hasil, int maxLength, const char *sumber);
 
 void string_concat(char *hasil, int maxLength, const char *sumber);
 
+int dataString_strcmp(Data_string a, Word b);
+
+int string_isalnum(char c);
+
+char string_toLower(char c);
 #endif
