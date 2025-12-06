@@ -83,8 +83,8 @@ int main() {
             clearPita();
         }
         else if (IsWordEqualInsensitive(currentWord, "QUIT")) {
-            interface_goodbye();
             handle_quit();
+            interface_goodbye();
             clearPita();
             running = false;
         }
