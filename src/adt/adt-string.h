@@ -2,6 +2,7 @@
 #ifndef ADT_STRING_H
 #define ADT_STRING_H
 #define MAX_SIZE 256 // adjust later
+#include "../adt/mesinkata.h"
 
 typedef struct Data_string {
     char buffer[MAX_SIZE];
@@ -24,4 +25,5 @@ void string_copyStringToString(char *hasil, int maxLength, const char *sumber);
 
 void string_concat(char *hasil, int maxLength, const char *sumber);
 
+int dataString_strcmp(Data_string a, Word b);
 #endif
