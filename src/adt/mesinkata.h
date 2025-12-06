@@ -45,6 +45,12 @@ void CopyWord(char blank);
 boolean IsWordEqual(Word W, char *str);
 /* true jika W sama persis dengan string str (panjang & isi sama) */
 
+boolean charEqualInsensitive(char a, char b);
+// true jika char sama secara insensitive
+
+boolean IsWordEqualInsensitive(Word W, char *str);
+// true jika W sama persis dengan string r secara case insensitive
+
 boolean IsAllDigit(Word W);
 /* true jika semua karakter di W.TabWord[0..Length-1] adalah '0'..'9' */
 

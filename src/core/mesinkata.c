@@ -59,6 +59,20 @@ boolean IsWordEqual(Word W, char *str) {
     return (i == W.Length && str[i] == '\0');
 }
 
+boolean charEqualInsensitive(char a, char b) {
+    if (a >= 'A' && a <= 'Z') a = a + ('a' - 'A');
+    if (b >= 'A' && b <= 'Z') b = b + ('a' - 'A');
+    return a == b;
+}
+
+boolean IsWordEqualInsensitive(Word W, char *str) {
+    int i = 0;
+    while (str[i] != '\0' && i < W.Length && charEqualInsensitive(W.TabWord[i], str[i])) {
+        i++;
+    }
+    return (i == W.Length && str[i] == '\0');
+}
+
 boolean IsAllDigit(Word W) {
     if (W.Length == 0) return false;
     for (int i = 0; i < W.Length; i++) {
