@@ -64,6 +64,10 @@ void handle_search_post();
 int cmp_asc(const Data_string *a, const Data_string *b);
 int cmp_des(const Data_string *a, const Data_string *b);
 void handle_show_feed();
+
+// Trending
+void handle_trending();
+
 // ================= 3. DAFTAR COMMAND =================
 
 // Update jumlah command
